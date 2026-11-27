@@ -1,253 +1,2826 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trilogía Escape Room - PnP Studio</title>
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>Trilogía Escape Room — Consola Digital Print &amp; Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
-      --bg-dark: #0f172a;
-      --card-bg: #1e293b;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --danger: #ef4444;
-      --success: #22c55e;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
+      color-scheme: dark;
+
+      /* 1. Neon Noir core palette */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --tertiary: #ffe04a;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffe04a;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 60%, transparent);
+      --amber-border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 8%, transparent);
+      --glass-bg: color-mix(in srgb, var(--surface-container) 82%, transparent);
+      --glass-low: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+      );
+
+      /* 2. Shared semantic, focus, type scale & spacing tokens */
+      --positive: #00ffcc;
+      --warning: #ffe04a;
+      --focus: #00ffcc;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding: 15px; }
-    .container { width: 100%; max-width: 450px; background: var(--card-bg); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155; }
-    
-    h1, h2, h3 { text-align: center; margin-bottom: 15px; color: var(--text); }
-    p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; text-align: center; margin-bottom: 20px; }
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+    header { position: static !important; }
 
-    button { width: 100%; background: var(--accent); color: #000; font-weight: 700; border: none; padding: 14px; font-size: 1rem; border-radius: 10px; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
-    button:hover { background: var(--accent-hover); color: #fff; }
-    button.btn-danger { background: var(--danger); color: #fff; }
-    button.btn-secondary { background: #334155; color: var(--text); }
+    body {
+      background-color: var(--background);
+      background-image:
+        radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 42%),
+        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--secondary) 7%, transparent), transparent 40%),
+        var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    .screen { display: none; }
-    .screen.active { display: block; }
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
 
-    /* Timer Display */
-    .timer-card { background: #090d16; border: 2px solid var(--accent); border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 20px; }
-    .timer-digits { font-size: 2.5rem; font-weight: 900; font-family: monospace; color: var(--accent); }
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
 
-    /* Forms & Inputs */
-    .form-group { margin-bottom: 15px; text-align: left; }
-    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; }
-    select, input { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: var(--text); font-size: 1rem; text-align: center; }
+    /* Top utility bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
 
-    .feedback { padding: 12px; border-radius: 8px; font-weight: bold; text-align: center; margin-top: 15px; font-size: 0.9rem; }
-    .feedback.success { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
-    .feedback.error { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container);
+      border: var(--neon-border-lit);
+      border-radius: var(--rounded);
+      color: var(--primary);
+      box-shadow: var(--neon-inset);
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .display-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .card-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .lede {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Glassmorphic Neon Noir Panels */
+    .neon-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .neon-panel.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .neon-panel.is-neutral {
+      border: 1px solid var(--outline-variant);
+      box-shadow: none;
+    }
+
+    .neon-panel.is-amber {
+      border: var(--amber-border);
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--tertiary) 8%, transparent);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: transparent;
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .badge.is-pink {
+      border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+      color: var(--primary);
+    }
+
+    .badge.is-cyan {
+      border-color: color-mix(in srgb, var(--secondary) 60%, transparent);
+      color: var(--secondary);
+    }
+
+    .badge.is-amber {
+      border-color: color-mix(in srgb, var(--tertiary) 65%, transparent);
+      color: var(--tertiary);
+    }
+
+    /* Buttons */
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition:
+        border-color var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out),
+        background-color var(--dur-short) var(--ease-out),
+        color var(--dur-short) var(--ease-out),
+        transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--surface-container);
+      color: var(--primary);
+      border: var(--neon-border-lit);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+      background: var(--surface-container-high);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--secondary);
+      border: var(--cyan-border-lit);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      text-shadow: var(--glow-text);
+      background: var(--surface-container-high);
+    }
+
+    .btn-warning {
+      background: var(--surface-container);
+      color: var(--tertiary);
+      border: var(--amber-border);
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      border-color: var(--tertiary);
+      box-shadow: var(--glow-tertiary);
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      min-height: 44px;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      transition:
+        border-color var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out),
+        background-color var(--dur-short) var(--ease-out);
+    }
+
+    .field-select {
+      padding-right: 2.25rem;
+      cursor: pointer;
+    }
+
+    .field-input.is-mono {
+      font-family: var(--font-label);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: none;
+      border-bottom-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      background: var(--surface-container);
+    }
+
+    .field-input:disabled,
+    .field-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Views */
+    .view-section {
+      display: grid;
+      gap: var(--space-xl);
+      animation: viewEnter var(--dur-short) var(--ease-out);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Welcome Layout */
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+
+    .dual-specs {
+      display: grid;
+      gap: var(--space-sm);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .dual-specs li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--glass-low);
+      border-left: 2px solid var(--secondary);
+      border-radius: var(--rounded);
+      font-size: 0.92rem;
+    }
+
+    .dual-specs i,
+    .dual-specs svg {
+      color: var(--secondary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .role-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+
+    .role-card:hover {
+      border-color: color-mix(in srgb, var(--secondary) 50%, transparent);
+    }
+
+    .role-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .role-icon {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      border: var(--cyan-border);
+    }
+
+    .role-card.is-operator .role-icon {
+      color: var(--primary);
+      border: var(--neon-border);
+    }
+
+    /* Case Selection Layout */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .case-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      transition:
+        border-color var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out),
+        transform var(--dur-micro) var(--ease-out);
+    }
+
+    .case-card:hover {
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+      box-shadow: var(--glow-primary);
+    }
+
+    .case-card.is-selected {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary), var(--neon-inset);
+      background: var(--surface-container-high);
+    }
+
+    .case-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .case-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .stat-box {
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: 2px;
+    }
+
+    .stat-value {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: 0.95rem;
+    }
+
+    .briefing-panel {
+      border: var(--cyan-border-lit);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .briefing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .ack-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .ack-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    .ack-item svg {
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    /* Active Game Dashboard */
+    .hud-timer-bar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: var(--neon-border-lit);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+      transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .hud-timer-bar.is-warning {
+      border-color: var(--tertiary);
+      box-shadow: inset 0 0 14px color-mix(in srgb, var(--tertiary) 12%, transparent);
+    }
+
+    .hud-timer-bar.is-critical {
+      border-color: var(--error);
+      box-shadow: var(--glow-primary);
+    }
+
+    .hud-timer-bar.is-penalty-flash {
+      border-color: var(--error);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--error) 65%, transparent);
+    }
+
+    .timer-center {
+      text-align: center;
+      display: grid;
+      gap: 2px;
+    }
+
+    .timer-readout {
+      font-family: var(--font-label);
+      font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-timer-bar.is-warning .timer-readout {
+      color: var(--tertiary);
+    }
+
+    .hud-timer-bar.is-critical .timer-readout {
+      color: var(--primary);
+    }
+
+    .hud-actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+    }
+
+    .hud-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .modules-stack,
+    .sidebar-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .combo-inputs-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .formula-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .card-preview-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+
+    .mini-card-chip {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: 2px;
+    }
+
+    .mini-card-chip strong {
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--outline);
+      background: var(--surface-container-low);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .feedback-box.is-success {
+      border-left-color: var(--secondary);
+      color: var(--on-surface);
+      background: color-mix(in srgb, var(--secondary) 9%, var(--surface-container-low));
+    }
+
+    .feedback-box.is-error {
+      border-left-color: var(--error);
+      color: var(--on-surface);
+      background: color-mix(in srgb, var(--error) 12%, var(--surface-container-low));
+    }
+
+    .feedback-box.is-info {
+      border-left-color: var(--tertiary);
+      color: var(--on-surface);
+      background: color-mix(in srgb, var(--tertiary) 8%, var(--surface-container-low));
+    }
+
+    /* Audio Clue Visualizer */
+    .audio-deck {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .audio-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .waveform-canvas {
+      width: 100%;
+      height: 76px;
+      min-height: 76px;
+      display: block;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+
+    .transcript-box {
+      background: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      color: var(--secondary);
+      line-height: 1.5;
+    }
+
+    /* Progress Stepper */
+    .progress-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .progress-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .progress-step.is-done {
+      border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+    }
+
+    .progress-step.is-active {
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+
+    /* Hints Accordion */
+    .hints-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .hint-item {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .hint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Log feed */
+    .log-feed {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+    }
+
+    .log-entry.is-ok { border-left-color: var(--secondary); }
+    .log-entry.is-err { border-left-color: var(--error); }
+    .log-entry.is-note { border-left-color: var(--tertiary); }
+
+    .log-time {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Victory View */
+    .victory-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .rank-tile {
+      background: var(--surface-container-low);
+      border: var(--cyan-border-lit);
+      box-shadow: var(--cyan-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      text-align: center;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .rank-letter {
+      font-family: var(--font-headline);
+      font-size: clamp(3rem, 2.2rem + 3vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+    }
+
+    .victory-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .footer-note {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .hero-split,
+      .briefing-grid,
+      .dashboard-grid,
+      .victory-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hud-timer-bar {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hud-metrics,
+      .hud-actions-right {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+
+      .combo-inputs-grid,
+      .formula-row,
+      .card-preview-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .top-controls .btn {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
-
-<div class="container">
-
-  <!-- PANTALLA 1: DESBLOQUEO DE AUDIO MÓVIL -->
-  <div id="screen-welcome" class="screen active">
-    <h1>🎲 Trilogía Escape Room</h1>
-    <p>Presiona el botón para activar el sistema de sonido y cargar los 3 casos de investigación.</p>
-    <button id="btn-unlock-audio">INICIAR EXPERIENCIA</button>
-  </div>
-
-  <!-- PANTALLA 2: SELECTOR DE CASO -->
-  <div id="screen-menu" class="screen">
-    <h2>Selecciona tu Aventura</h2>
-    <p>Elige uno de los 3 casos disponibles para este mazo físico:</p>
-    
-    <button onclick="iniciarCaso(1)">🚀 Caso 1: Estación Orbital (Sci-Fi)</button>
-    <button onclick="iniciarCaso(2)">🕵️ Caso 2: El Archivo Confidencial (Noir)</button>
-    <button onclick="iniciarCaso(3)">🧟 Caso 3: La Noche del Ritual (Terror)</button>
-  </div>
-
-  <!-- PANTALLA 3: PANEL DEL JUEGO -->
-  <div id="screen-game" class="screen">
-    <h3 id="case-title">Caso Activo</h3>
-    
-    <!-- Temporizador -->
-    <div class="timer-card">
-      <div id="timer" class="timer-digits">45:00</div>
-      <span style="font-size: 0.75rem; color: var(--text-muted);">SOPORTE VITAL EN CUENTA REGRESIVA</span>
-    </div>
-
-    <!-- Módulo de Validación de Fórmula de Cartas -->
-    <div class="form-group">
-      <label>1. Selecciona la Carta A y Carta B:</label>
-      <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-        <select id="select-carta-a">
-          <option value="14">Carta 02 (Val: 14)</option>
-          <option value="10">Carta 01 (Val: 10)</option>
-          <option value="08">Carta 03 (Val: 08)</option>
-        </select>
-        <select id="select-carta-b">
-          <option value="08">Carta 03 (Val: 08)</option>
-          <option value="14">Carta 02 (Val: 14)</option>
-          <option value="12">Carta 04 (Val: 12)</option>
-        </select>
+  <div class="app-shell">
+    <!-- Persistent Top Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <span class="brand-mark" aria-hidden="true">
+          <i data-lucide="key-round" width="20" height="20"></i>
+        </span>
+        <div>
+          <p class="kicker">Sistema Híbrido Print &amp; Play</p>
+          <div class="brand-sub">Trilogía Escape Room · Consola Dual v2.4</div>
+        </div>
       </div>
-      <label>2. Ingresa el código según la Fórmula del Caso:</label>
-      <input type="number" id="input-formula-code" placeholder="Ej: 44">
-      <button onclick="validarFormula()" style="margin-top: 10px;">VALIDAR CÓDIGO</button>
-    </div>
 
-    <!-- Módulo Auditivo de Pistas -->
-    <div style="border-top: 1px solid #334155; padding-top: 15px; margin-top: 15px;">
-      <button onclick="reproducirAudioPista()" class="btn-secondary">📻 Escuchar Pista Sonora (Carta 04)</button>
-    </div>
+      <div class="top-controls">
+        <span id="audio-status-badge" class="badge">
+          <i data-lucide="volume-x" width="14" height="14" aria-hidden="true"></i>
+          Audio: En espera
+        </span>
+        <button type="button" id="btn-toggle-mute" class="btn btn-compact" onclick="toggleAudioMute()">
+          <i data-lucide="volume-2" width="16" height="16" aria-hidden="true"></i>
+          <span id="mute-label">Activar Audio</span>
+        </button>
+        <button type="button" id="btn-nav-cases" class="btn btn-compact is-hidden" onclick="navigateToCases(this)">
+          <i data-lucide="layout-grid" width="16" height="16" aria-hidden="true"></i>
+          <span>Casos</span>
+        </button>
+      </div>
+    </header>
 
-    <!-- Módulo de Clave Final (Carta 05) -->
-    <div class="form-group" style="margin-top: 15px;">
-      <label>3. Desbloqueo Final (Carta 05):</label>
-      <input type="text" id="input-final-code" placeholder="Clave final (Ej: 902)">
-      <button onclick="validarClaveFinal()" class="btn-danger" style="margin-top: 10px;">RESOLVER CASO</button>
-    </div>
+    <!-- SCREEN 1: WELCOME & INSTRUCTIONS -->
+    <main id="view-welcome" class="view-section">
+      <section class="hero-split">
+        <article class="neon-panel">
+          <div class="hero-copy">
+            <div style="display: grid; gap: var(--space-sm);">
+              <span class="badge is-pink" style="width: fit-content;">Modo Dual · Papel + Consola Web</span>
+              <h1 class="display-title">Trilogía Escape Room</h1>
+              <p class="lede">
+                Conecta tus mazos impresos <strong>Print &amp; Play</strong> con un motor digital de validación,
+                síntesis de pistas sonoras y cronómetro táctico en tiempo real. Toda la lógica de verificación y
+                atmósfera ocurre aquí sin arruinar la experiencia presencial en la mesa.
+              </p>
+            </div>
 
-    <div id="game-feedback"></div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" onclick="startExperience()">
+                <i data-lucide="power" width="18" height="18" aria-hidden="true"></i>
+                Iniciar Experiencia
+              </button>
+              <span class="mono-label">Habilita síntesis Web Audio API y carga la trilogía</span>
+            </div>
+          </div>
+        </article>
 
-    <button onclick="volverAlMenu()" class="btn-secondary" style="margin-top: 20px;">← Volver al Menú</button>
+        <aside class="neon-panel is-cyan">
+          <div>
+            <p class="kicker">Protocolo de Juego</p>
+            <h2 class="card-title" style="margin-top: var(--space-xs);">Cómo funciona el Modo Dual</h2>
+          </div>
+          <ul class="dual-specs">
+            <li>
+              <i data-lucide="layers" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>1. Cartas físicas en mesa:</strong> Repartan el mazo impreso en PDF y busquen números ocultos, diagramas y códigos parciales.</span>
+            </li>
+            <li>
+              <i data-lucide="calculator" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>2. Combinación A + B:</strong> Crucen dos cartas compatibles e ingresen el resultado de la fórmula en esta consola para validar su teoría.</span>
+            </li>
+            <li>
+              <i data-lucide="radio" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>3. Pista Sonora (Carta 04):</strong> Decodifiquen señales acústicas generadas en vivo mediante Web Audio API.</span>
+            </li>
+            <li>
+              <i data-lucide="shield-alert" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>4. Penalizaciones:</strong> Cada código errado descuenta <strong>02:00 minutos</strong> del cronómetro principal.</span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+
+      <section style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-sm);">
+          <div>
+            <p class="kicker">Equipo de Investigación</p>
+            <h2 class="section-title">Roles Sugeridos en la Mesa</h2>
+          </div>
+          <span class="mono-label">1 a 4 jugadores · Cooperativo en tiempo real</span>
+        </div>
+
+        <div class="roles-grid">
+          <div class="role-card is-operator">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="terminal" width="18" height="18"></i></span>
+              <span class="badge is-pink">Consola</span>
+            </div>
+            <h3 class="card-title">Operador Digital</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Controla esta interfaz web, supervisa el cronómetro, ejecuta la pista de audio y valida las combinaciones aprobadas por el grupo.
+            </p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="scan-search" width="18" height="18"></i></span>
+              <span class="badge is-cyan">Campo</span>
+            </div>
+            <h3 class="card-title">Investigador</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Inspecciona las cartas físicas impresas, detecta detalles gráficos camuflados, símbolos y conexiones entre escenas.
+            </p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="cpu" width="18" height="18"></i></span>
+              <span class="badge is-cyan">Lógica</span>
+            </div>
+            <h3 class="card-title">Analista</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Resuelve fórmulas numéricas, verifica secuencias temporales o sonoras y evita ingresos precipitados con penalización.
+            </p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="notebook-pen" width="18" height="18"></i></span>
+              <span class="badge is-amber">Registro</span>
+            </div>
+            <h3 class="card-title">Detective de Bitácora</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Lleva apuntes de códigos parciales, organiza cartas ya descartadas y registra pistas clave en la bitácora del caso.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: CASE SELECTION MENU -->
+    <section id="view-cases" class="view-section is-hidden">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md);">
+        <div>
+          <p class="kicker">Expedientes Disponibles</p>
+          <h1 class="display-title">Selecciona tu Misión</h1>
+          <p class="lede" style="margin-top: var(--space-xs);">
+            Elige uno de los tres escenarios de la trilogía, revisa su ficha técnica y confirma las instrucciones para activar el cronómetro automático.
+          </p>
+        </div>
+        <button type="button" class="btn btn-compact" onclick="backToWelcome()">
+          <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+          Instrucciones
+        </button>
+      </div>
+
+      <div id="cases-grid" class="cases-grid"></div>
+
+      <!-- Case Briefing & Instruction Acknowledgement Panel -->
+      <article id="case-briefing-panel" class="neon-panel briefing-panel is-hidden" aria-live="polite">
+        <div class="briefing-grid">
+          <div style="display: grid; gap: var(--space-sm);">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+              <span id="briefing-genre-badge" class="badge is-pink">Género</span>
+              <span id="briefing-duration-badge" class="badge is-cyan">00 min</span>
+            </div>
+            <h2 id="briefing-title" class="section-title">Título del Caso</h2>
+            <p id="briefing-story" class="lede"></p>
+            <ul class="ack-list">
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>Mazo físico Print &amp; Play dispuesto sobre la mesa (o referencias activas en consola).</span>
+              </li>
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>Fórmula de combinación (Carta A + Carta B) lista para validar la Carta 04.</span>
+              </li>
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>Penalización confirmada: <strong>−02:00 min</strong> por cada código incorrecto.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div style="display: grid; gap: var(--space-md); justify-items: stretch;">
+            <div class="stat-box" style="padding: var(--space-md); border: 1px solid var(--outline-variant);">
+              <span class="mono-label">Estado del Expediente</span>
+              <span id="briefing-status-text" class="stat-value" style="color: var(--secondary);">Listo para iniciar</span>
+              <span id="briefing-hint-note" style="font-size: 0.85rem; color: var(--on-surface-variant);">
+                Al confirmar, el cronómetro comenzará su cuenta regresiva de inmediato.
+              </span>
+            </div>
+
+            <button type="button" id="btn-launch-case" class="btn btn-primary" onclick="acknowledgeAndLaunchCase()">
+              <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+              Confirmar Instrucciones e Iniciar Cronómetro
+            </button>
+
+            <button type="button" id="btn-resume-case" class="btn btn-secondary is-hidden" onclick="resumeSavedCase()">
+              <i data-lucide="rotate-cw" width="18" height="18" aria-hidden="true"></i>
+              Reanudar Partida en Curso
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE GAME DASHBOARD -->
+    <section id="view-dashboard" class="view-section is-hidden">
+      <!-- Prominent Digital Countdown Timer HUD -->
+      <div id="hud-timer-bar" class="hud-timer-bar" role="region" aria-label="Cronómetro de Misión">
+        <div style="display: grid; gap: var(--space-xs);">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs);">
+            <span id="dash-case-badge" class="badge is-pink">Caso 01</span>
+            <span id="dash-genre-badge" class="badge is-cyan">Sci-Fi</span>
+          </div>
+          <h1 id="dash-case-title" class="card-title">Escape de la Estación Orbital</h1>
+          <div class="hud-metrics">
+            <span class="mono-label">Penalizaciones: <strong id="hud-penalties" style="color: var(--primary);">0</strong></span>
+            <span class="mono-label">·</span>
+            <span class="mono-label">Pistas usadas: <strong id="hud-hints-used" style="color: var(--tertiary);">0/3</strong></span>
+          </div>
+        </div>
+
+        <div class="timer-center">
+          <span class="mono-label">Cronómetro Táctico</span>
+          <div id="timer-display" class="timer-readout" aria-live="off">45:00</div>
+          <span id="timer-state-label" class="mono-label" style="color: var(--secondary);">En curso</span>
+        </div>
+
+        <div class="hud-actions-right">
+          <button type="button" id="btn-pause-timer" class="btn btn-compact" onclick="toggleTimerPause()">
+            <i data-lucide="pause" width="16" height="16" aria-hidden="true"></i>
+            <span id="pause-btn-label">Pausar</span>
+          </button>
+          <button type="button" id="btn-reset-case" class="btn btn-compact btn-warning" onclick="resetCurrentCase(this)">
+            <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Timeout recovery banner -->
+      <div id="timeout-banner" class="feedback-box is-error is-hidden" role="alert">
+        <i data-lucide="alert-triangle" width="20" height="20" aria-hidden="true" style="flex-shrink: 0; color: var(--error);"></i>
+        <div style="display: grid; gap: var(--space-sm); width: 100%;">
+          <div>
+            <strong>Tiempo Agotado (00:00)</strong> — El protocolo de emergencia se activó, pero pueden activar una prórroga de +05:00 min para concluir la investigación.
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary btn-compact" onclick="grantOvertime()">
+              <i data-lucide="plus-circle" width="16" height="16" aria-hidden="true"></i>
+              Añadir Prórroga (+05:00)
+            </button>
+            <button type="button" class="btn btn-compact" onclick="navigateToCases(this)">
+              Cambiar de Caso
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Asymmetric 2-Column Dashboard -->
+      <div class="dashboard-grid">
+        <!-- Left Main Column: Puzzle Modules -->
+        <div class="modules-stack">
+          <!-- Module 1: Card Combination -->
+          <article id="module-combo" class="neon-panel">
+            <div class="module-header">
+              <div style="display: grid; gap: 2px;">
+                <p class="kicker">Módulo 01 · Validación Física</p>
+                <h2 class="card-title">Combinación de Cartas (Carta A + Carta B)</h2>
+              </div>
+              <span id="combo-status-badge" class="badge is-pink">Pendiente</span>
+            </div>
+
+            <p id="combo-instruction" class="lede" style="font-size: 0.92rem;">
+              Selecciona las dos cartas físicas del mazo que interactúan entre sí e ingresa el resultado de la fórmula de combinación.
+            </p>
+
+            <div class="combo-inputs-grid">
+              <div class="field-group">
+                <label for="select-card-a" class="field-label">Carta A (Objeto / Escena)</label>
+                <select id="select-card-a" class="field-select" onchange="updateCardSelectionPreview()">
+                  <option value="">Selecciona Carta A…</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="select-card-b" class="field-label">Carta B (Complemento / Clave)</label>
+                <select id="select-card-b" class="field-select" onchange="updateCardSelectionPreview()">
+                  <option value="">Selecciona Carta B…</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card-preview-strip">
+              <div class="mini-card-chip">
+                <strong>Carta A seleccionada</strong>
+                <span id="preview-card-a">Ninguna carta seleccionada.</span>
+              </div>
+              <div class="mini-card-chip">
+                <strong>Carta B seleccionada</strong>
+                <span id="preview-card-b">Ninguna carta seleccionada.</span>
+              </div>
+            </div>
+
+            <div class="formula-row">
+              <div class="field-group">
+                <label for="input-formula-code" class="field-label">Resultado de la Fórmula (Carta A + Carta B)</label>
+                <input
+                  type="number"
+                  id="input-formula-code"
+                  class="field-input is-mono"
+                  inputmode="numeric"
+                  placeholder="Ej: 44"
+                  onkeydown="handleComboKeydown(event)"
+                >
+              </div>
+
+              <button type="button" id="btn-verify-combo" class="btn btn-primary" onclick="verifyCombination()">
+                <i data-lucide="git-merge" width="18" height="18" aria-hidden="true"></i>
+                Validar Fórmula
+              </button>
+            </div>
+
+            <div id="combo-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+          </article>
+
+          <!-- Module 2: Audio Clue Player (Carta 04) -->
+          <article id="module-audio" class="neon-panel is-cyan">
+            <div class="module-header">
+              <div style="display: grid; gap: 2px;">
+                <p class="kicker">Módulo 02 · Carta 04</p>
+                <h2 class="card-title">Reproductor de Pista de Audio</h2>
+              </div>
+              <span id="audio-clue-badge" class="badge is-cyan">Señal Lista</span>
+            </div>
+
+            <p id="audio-clue-desc" class="lede" style="font-size: 0.92rem;">
+              Reproduce la señal acústica encriptada correspondiente a la Carta 04 y analiza el patrón rítmico o tonal para obtener la clave final.
+            </p>
+
+            <div class="audio-deck">
+              <div class="audio-controls-row">
+                <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                  <button type="button" id="btn-play-clue" class="btn btn-secondary" onclick="toggleClueAudio()">
+                    <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+                    <span id="play-clue-label">Reproducir Carta 04</span>
+                  </button>
+                  <button type="button" id="btn-toggle-transcript" class="btn btn-compact" onclick="toggleTranscript()">
+                    <i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i>
+                    <span>Osciloscopio / Texto</span>
+                  </button>
+                </div>
+                <span id="audio-play-count" class="mono-label">Reproducciones: 0</span>
+              </div>
+
+              <canvas id="audio-waveform" class="waveform-canvas" aria-label="Visualizador de señal de audio"></canvas>
+
+              <div id="audio-transcript-box" class="transcript-box is-hidden" aria-live="polite"></div>
+            </div>
+          </article>
+
+          <!-- Module 3: Final Lock Resolution (Carta 05) -->
+          <article id="module-final" class="neon-panel">
+            <div class="module-header">
+              <div style="display: grid; gap: 2px;">
+                <p class="kicker">Módulo 03 · Carta 05</p>
+                <h2 class="card-title">Cerradura Final del Escenario</h2>
+              </div>
+              <span id="final-status-badge" class="badge is-amber">Bloqueada</span>
+            </div>
+
+            <p id="final-instruction" class="lede" style="font-size: 0.92rem;">
+              Introduce el código maestro revelado por la Carta 04 y el análisis de tu equipo para detener el cronómetro y completar la misión.
+            </p>
+
+            <div class="formula-row">
+              <div class="field-group">
+                <label for="input-final-code" class="field-label">Código de Cerradura Final (Carta 05)</label>
+                <input
+                  type="text"
+                  id="input-final-code"
+                  class="field-input is-mono"
+                  autocomplete="off"
+                  placeholder="Ingresa el código maestro"
+                  onkeydown="handleFinalKeydown(event)"
+                >
+              </div>
+
+              <button type="button" id="btn-verify-final" class="btn btn-primary" onclick="verifyFinalLock()">
+                <i data-lucide="unlock" width="18" height="18" aria-hidden="true"></i>
+                Desbloquear Carta 05
+              </button>
+            </div>
+
+            <div id="final-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+          </article>
+        </div>
+
+        <!-- Right Sidebar Column: Status, Progressive Hints & Detective Log -->
+        <aside class="sidebar-stack">
+          <div class="neon-panel is-neutral">
+            <div class="module-header">
+              <div>
+                <p class="kicker">Estado Táctico</p>
+                <h2 class="card-title">Progreso del Caso</h2>
+              </div>
+            </div>
+
+            <ul class="progress-steps">
+              <li id="step-1-row" class="progress-step is-active">
+                <span style="font-size: 0.9rem;">1. Combinación A + B</span>
+                <span id="step-1-tag" class="badge is-pink">Activo</span>
+              </li>
+              <li id="step-2-row" class="progress-step">
+                <span style="font-size: 0.9rem;">2. Pista Sonora Carta 04</span>
+                <span id="step-2-tag" class="badge">En espera</span>
+              </li>
+              <li id="step-3-row" class="progress-step">
+                <span style="font-size: 0.9rem;">3. Cerradura Carta 05</span>
+                <span id="step-3-tag" class="badge">Bloqueada</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="neon-panel is-amber">
+            <div class="module-header">
+              <div>
+                <p class="kicker">Asistencia al Analista</p>
+                <h2 class="card-title">Pistas Progresivas</h2>
+              </div>
+              <span class="badge is-amber">Sin penalización</span>
+            </div>
+
+            <div id="hints-container" class="hints-list"></div>
+          </div>
+
+          <div class="neon-panel is-neutral">
+            <div class="module-header">
+              <div>
+                <p class="kicker">Detective de Bitácora</p>
+                <h2 class="card-title">Registro de Campo</h2>
+              </div>
+            </div>
+
+            <div class="formula-row">
+              <div class="field-group">
+                <label for="input-note" class="field-label">Anotación rápida</label>
+                <input
+                  type="text"
+                  id="input-note"
+                  class="field-input"
+                  placeholder="Ej: Carta 12 apunta al módulo sur…"
+                  onkeydown="handleNoteKeydown(event)"
+                >
+              </div>
+              <button type="button" class="btn btn-compact btn-secondary" onclick="addDetectiveNote()">
+                <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+                Anotar
+              </button>
+            </div>
+
+            <ul id="log-feed" class="log-feed" aria-live="polite"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: VICTORY SCREEN -->
+    <section id="view-victory" class="view-section is-hidden">
+      <article class="neon-panel is-cyan">
+        <div class="victory-hero">
+          <div style="display: grid; gap: var(--space-md);">
+            <span class="badge is-cyan" style="width: fit-content;">Misión Resuelta · Cronómetro Detenido</span>
+            <h1 id="victory-title" class="display-title">¡Escape Completado!</h1>
+            <p id="victory-summary" class="lede"></p>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-md);">
+              <button type="button" class="btn btn-primary" onclick="navigateToCases(this)">
+                <i data-lucide="layout-grid" width="18" height="18" aria-hidden="true"></i>
+                Volver al Menú de Casos
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="exportMissionReport()">
+                <i data-lucide="download" width="18" height="18" aria-hidden="true"></i>
+                Descargar Bitácora (.txt)
+              </button>
+            </div>
+          </div>
+
+          <div class="rank-tile">
+            <span class="mono-label">Calificación del Equipo</span>
+            <div id="victory-rank" class="rank-letter">S</div>
+            <span id="victory-rank-caption" class="mono-label" style="color: var(--secondary);">Sincronización Impecable</span>
+          </div>
+        </div>
+
+        <div class="victory-stats-grid" style="padding-top: var(--space-md); border-top: 1px solid var(--outline-variant);">
+          <div class="stat-box">
+            <span class="mono-label">Tiempo Restante</span>
+            <span id="stat-remaining" class="stat-value" style="color: var(--secondary);">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="mono-label">Tiempo Empleado</span>
+            <span id="stat-elapsed" class="stat-value">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="mono-label">Penalizaciones</span>
+            <span id="stat-penalties" class="stat-value" style="color: var(--primary);">0 (−00:00)</span>
+          </div>
+          <div class="stat-box">
+            <span class="mono-label">Pistas Consultadas</span>
+            <span id="stat-hints" class="stat-value" style="color: var(--tertiary);">0 / 3</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer-note">
+      <span>Trilogía Escape Room · Consola Print &amp; Play con Web Audio API</span>
+      <span>Inspirado en mecánicas de juegos de mesa híbridos con app complementaria (Unlock!, Crónicas del Crimen, Detective).</span>
+    </footer>
   </div>
 
-</div>
-
-<script>
-  // 1. MOTOR DE AUDIO SINTÉTICO (Web Audio API)
-  let audioCtx = null;
-  let timerInterval = null;
-  let tiempoRestante = 0;
-  let casoActual = 1;
-
-  function initAudio() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-  }
-
-  function playSound(type) {
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    if (type === 'success') {
-      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
-      osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.4);
-    } else if (type === 'error') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-    } else if (type === 'beep') {
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.15);
-    }
-  }
-
-  // 2. ACTIVACIÓN Y NAVEGACIÓN
-  document.getElementById('btn-unlock-audio').addEventListener('click', () => {
-    initAudio();
-    playSound('success');
-    showScreen('screen-menu');
-  });
-
-  function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-  }
-
-  // 3. LÓGICA DE CASOS
-  const DATOS_CASOS = {
-    1: { titulo: "🚀 Caso 1: Estación Orbital", tiempo: 45 * 60, formulaCode: "44", finalCode: "902" },
-    2: { titulo: "🕵️ Caso 2: El Archivo Confidencial", tiempo: 50 * 60, formulaCode: "34", finalCode: "1928" },
-    3: { titulo: "🧟 Caso 3: La Noche del Ritual", tiempo: 60 * 60, formulaCode: "61", finalCode: "SANCTUM" }
-  };
-
-  function iniciarCaso(numero) {
-    casoActual = numero;
-    const config = DATOS_CASOS[numero];
-    document.getElementById('case-title').innerText = config.titulo;
-    document.getElementById('game-feedback').innerHTML = '';
-    
-    // Iniciar Temporizador
-    tiempoRestante = config.tiempo;
-    actualizarReloj();
-    clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-      if (tiempoRestante > 0) {
-        tiempoRestante--;
-        actualizarReloj();
-      } else {
-        clearInterval(timerInterval);
-        playSound('error');
-        alert("⏱️ ¡Tiempo agotado! El soporte vital ha colapsado.");
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA: Escape Room Trilogy Cases (all strings in backticks for safety)
+    // =========================================================================
+    const CASES = {
+      orbital: {
+        id: `orbital`,
+        numberLabel: `Caso 01`,
+        title: `Escape de la Estación Orbital`,
+        genre: `Sci-Fi`,
+        durationMinutes: 45,
+        formulaCode: `44`,
+        validCardPair: [`18`, `26`],
+        finalCode: `902`,
+        finalPlaceholder: `Código numérico de 3 dígitos`,
+        story: `Año 2142. Una lluvia de micrometeoritos dañó el casco de la estación Aether-IX y selló las compuertas de evacuación. Quedan 45 minutos de oxígeno respirable: crucen los planos físicos de la estación, estabilicen el núcleo y decodifiquen la baliza de emergencia.`,
+        comboInstruction: `En el mazo impreso, identifica la carta de suministro energético y la válvula de presión auxiliar. Suma sus códigos impresos para calibrar el reactor.`,
+        audioDesc: `La Carta 04 intercepta una baliza de telemetría en código de pulsos orbitales. Escuchen los tres bloques de transmisión separados por silencio para deducir el código de 3 dígitos.`,
+        audioTranscript: `TELEMETRÍA AETHER-IX // BLOQUE 1: 9 pulsos agudos rápidos (••••• ••••) // BLOQUE 2: Portadora continua neutra (0 pulsos) // BLOQUE 3: 2 destellos graves finales (• •) -> Clave de escotilla: 9 - 0 - 2.`,
+        finalInstruction: `Ingresa el código de 3 dígitos de la baliza de evacuación (Carta 05) para liberar la cápsula de escape.`,
+        victoryText: `Las compuertas magnéticas de la estación Aether-IX se despresurizan a tiempo. La cápsula de evacuación se desacopla rumbo a órbita segura con toda la tripulación a salvo.`,
+        cards: [
+          { id: `09`, name: `Carta 09 — Escotilla Central`, summary: `Diagrama de cierre hermético. Requiere autorización de tres dígitos.` },
+          { id: `18`, name: `Carta 18 — Núcleo de Oxígeno`, summary: `Lectura del tanque principal: factor térmico base +18 unidades.` },
+          { id: `21`, name: `Carta 21 — Bitácora del Capitán`, summary: `Registro de turno nocturno con anotaciones sobre el sector delta.` },
+          { id: `26`, name: `Carta 26 — Válvula Auxiliar`, summary: `Bypass de compresión manual calibrado en +26 unidades de flujo.` },
+          { id: `33`, name: `Carta 33 — Panel Solar Exterior`, summary: `Matriz fotovoltaica desconectada por impacto orbital.` }
+        ],
+        hints: [
+          {
+            title: `Pista 1 · Selección de Cartas`,
+            body: `Busquen las dos cartas vinculadas al soporte vital y flujo de aire: Núcleo de Oxígeno (18) y Válvula Auxiliar (26).`
+          },
+          {
+            title: `Pista 2 · Cálculo de Fórmula`,
+            body: `Sumen directamente ambos valores de calibración física: 18 + 26 = 44.`
+          },
+          {
+            title: `Pista 3 · Señal de Carta 04`,
+            body: `Cuenten los pulsos de la transmisión: nueve tonos iniciales, una pausa plana (0) y dos tonos graves de cierre (902).`
+          }
+        ]
+      },
+      noir: {
+        id: `noir`,
+        numberLabel: `Caso 02`,
+        title: `El Archivo Confidencial`,
+        genre: `Noir`,
+        durationMinutes: 50,
+        formulaCode: `34`,
+        validCardPair: [`14`, `20`],
+        finalCode: `1928`,
+        finalPlaceholder: `Año clave de 4 dígitos`,
+        story: `Otoño de 1948, oficina del detective Valdés. Un dossier robado incrimina al sindicato del puerto, pero el jefe de policía cerró el edificio con llave. Tienen 50 minutos antes de la redada para cruzar las pruebas físicas y abrir la caja fuerte.`,
+        comboInstruction: `Crucen la carta del registro portuario con la llave del archivo oculto. Sumen los folios marcados en rojo para desbloquear la cinta magnetofónica.`,
+        audioDesc: `La Carta 04 reproduce una grabación en cinta magnética con pulsos de teclado y discado telefónico antiguo. Cuenten los golpes de cada ráfaga para reconstruir el año del expediente.`,
+        audioTranscript: `CINTA MAGNETOFÓNICA 48-B // Ráfaga 1: 1 golpe seco // Ráfaga 2: 9 pulsos rápidos de disco // Ráfaga 3: 2 toques metálicos // Ráfaga 4: 8 pulsos consecutivos -> Año registrado: 1928.`,
+        finalInstruction: `Introduce el año de cuatro dígitos obtenido en la grabación para abrir la caja fuerte de la Carta 05.`,
+        victoryText: `Los pasadores de acero ceden con un chasquido limpio. Recuperan el archivo original del muelle norte y desaparecen entre la niebla de la ciudad antes de que suenen las sirenas.`,
+        cards: [
+          { id: `08`, name: `Carta 08 — Boleta de Vapor`, summary: `Recibo del bar El Ancla con una mancha de café sobre la hora.` },
+          { id: `14`, name: `Carta 14 — Registro Portuario`, summary: `Manifiesto de carga del muelle 4. Folio de control Nº 14.` },
+          { id: `20`, name: `Carta 20 — Llave del Cajón`, summary: `Llave de bronce etiquetada con el número de gabinete 20.` },
+          { id: `25`, name: `Carta 25 — Fotografía Velada`, summary: `Negativo borroso de un sedán negro frente a la aduana.` },
+          { id: `31`, name: `Carta 31 — Recorte de Prensa`, summary: `Crónica policial sobre el incendio de los almacenes antiguos.` }
+        ],
+        hints: [
+          {
+            title: `Pista 1 · Selección de Cartas`,
+            body: `Emparejen el documento del puerto con el acceso físico al archivador: Registro Portuario (14) y Llave del Cajón (20).`
+          },
+          {
+            title: `Pista 2 · Cálculo de Fórmula`,
+            body: `La combinación del archivador suma ambos números de folio: 14 + 20 = 34.`
+          },
+          {
+            title: `Pista 3 · Cinta de Carta 04`,
+            body: `Las cuatro ráfagas de pulsos corresponden a los dígitos 1, 9, 2 y 8: el año 1928.`
+          }
+        ]
+      },
+      ritual: {
+        id: `ritual`,
+        numberLabel: `Caso 03`,
+        title: `La Noche del Ritual`,
+        genre: `Terror Gótico`,
+        durationMinutes: 60,
+        formulaCode: `61`,
+        validCardPair: [`23`, `38`],
+        finalCode: `SANCTUM`,
+        finalPlaceholder: `Palabra clave en mayúsculas`,
+        story: `Medianoche en la Mansión Blackwood. Las campanas de la capilla subterránea comenzaron a sonar solas y el sello de la cripta se resquebraja. Tienen 60 minutos antes del último tañido para alinear los grimorios y sellar el santuario.`,
+        comboInstruction: `Unan el objeto ceremonial de plata con el tomo prohibido de la biblioteca. Sumen los versículos romanos traducidos para invocar la resonancia de la Carta 04.`,
+        audioDesc: `La Carta 04 emite siete campanadas fúnebres moduladas con armónicos góticos. Cada tañido corresponde a una letra grabada en los vitrales del coro.`,
+        audioTranscript: `ECOS DE LA CRIPTA // 7 campanadas rituales: [S] Sierpe · [A] Altar · [N] Nocturno · [C] Cáliz · [T] Tiniebla · [U] Umbral · [M] Medianoche -> Palabra sagrada: SANCTUM.`,
+        finalInstruction: `Escribe la palabra latina de siete letras (Carta 05) para sellar definitivamente las puertas de la cripta.`,
+        victoryText: `Al pronunciar el sello, los vitrales vibran y el zumbido subterráneo cesa de golpe. La tormenta amaina sobre la Mansión Blackwood y las puertas de la cripta quedan selladas por otro siglo.`,
+        cards: [
+          { id: `11`, name: `Carta 11 — Retrato Rasgado`, summary: `Óleo de 1894 con los ojos perforados hacia el pasillo oeste.` },
+          { id: `19`, name: `Carta 19 — Péndulo de Obsidiana`, summary: `Oscila hacia la chimenea aunque no haya corriente de aire.` },
+          { id: `23`, name: `Carta 23 — Candelabro de Plata`, summary: `Grabado en la base: capítulo XXIII del rito de contención.` },
+          { id: `38`, name: `Carta 38 — Códice Sellado`, summary: `Pergamino encuadernado con el sello XXXVIII de la abadía.` },
+          { id: `42`, name: `Carta 42 — Llave de Hierro`, summary: `Oxidadas inscripciones que solo abren el invernadero.` }
+        ],
+        hints: [
+          {
+            title: `Pista 1 · Selección de Cartas`,
+            body: `Relacionen la reliquia iluminada con el libro litúrgico: Candelabro de Plata (23) y Códice Sellado (38).`
+          },
+          {
+            title: `Pista 2 · Cálculo de Fórmula`,
+            body: `Sumen ambos números de capítulo: 23 + 38 = 61.`
+          },
+          {
+            title: `Pista 3 · Ecos de Carta 04`,
+            body: `El acróstico de las siete campanadas en el osciloscopio forma la palabra latina SANCTUM.`
+          }
+        ]
       }
-    }, 1000);
+    };
 
-    showScreen('screen-game');
-  }
+    const PENALTY_SECONDS = 120;
 
-  function actualizarReloj() {
-    const min = Math.floor(tiempoRestante / 60).toString().padStart(2, '0');
-    const sec = (tiempoRestante % 60).toString().padStart(2, '0');
-    document.getElementById('timer').innerText = `${min}:${sec}`;
-  }
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      screen: `welcome`, // welcome | cases | dashboard | victory
+      audioEnabled: false,
+      isMuted: false,
+      selectedCaseId: `orbital`,
+      activeCaseId: null,
+      remainingSeconds: 0,
+      totalSeconds: 0,
+      timerRunning: false,
+      timerPaused: false,
+      comboSolved: false,
+      finalSolved: false,
+      penaltiesCount: 0,
+      overtimeAddedSeconds: 0,
+      audioPlayCount: 0,
+      transcriptVisible: false,
+      unlockedHints: [],
+      logs: [],
+      completedCases: {}
+    };
 
-  // 4. VALIDACIÓN DE FÓRMULAS
-  function validarFormula() {
-    const valIngresado = document.getElementById('input-formula-code').value.trim();
-    const config = DATOS_CASOS[casoActual];
-    const feedback = document.getElementById('game-feedback');
+    let timerIntervalId = null;
+    let audioCtx = null;
+    let cluePlaybackNodes = [];
+    let cluePlaybackTimerIds = [];
+    let isCluePlaying = false;
+    let waveformRafId = null;
+    let analyserNode = null;
 
-    if (valIngresado === config.formulaCode) {
-      playSound('success');
-      feedback.className = "feedback success";
-      feedback.innerHTML = "🔓 ¡Código Correcto! El sistema de la carta ha sido energizado. Ahora escucha la pista en la Carta 04.";
-    } else {
-      playSound('error');
-      feedback.className = "feedback error";
-      feedback.innerHTML = "❌ Código Incorrecto. Revisa los valores base y la fórmula del caso.";
-      tiempoRestante = Math.max(0, tiempoRestante - 120); // Penalización de 2 minutos
+    // =========================================================================
+    // STATE PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          const snapshot = {
+            screen: appState.screen,
+            isMuted: appState.isMuted,
+            selectedCaseId: appState.selectedCaseId,
+            activeCaseId: appState.activeCaseId,
+            remainingSeconds: appState.remainingSeconds,
+            totalSeconds: appState.totalSeconds,
+            timerPaused: appState.timerPaused,
+            comboSolved: appState.comboSolved,
+            finalSolved: appState.finalSolved,
+            penaltiesCount: appState.penaltiesCount,
+            overtimeAddedSeconds: appState.overtimeAddedSeconds,
+            audioPlayCount: appState.audioPlayCount,
+            transcriptVisible: appState.transcriptVisible,
+            unlockedHints: appState.unlockedHints,
+            logs: appState.logs.slice(0, 30),
+            completedCases: appState.completedCases
+          };
+          await window.notebookAppApi.setAppState(snapshot);
+        }
+      } catch (err) {
+        // Ignore persistence errors in standalone preview
+      }
     }
-  }
 
-  function reproducirAudioPista() {
-    playSound('beep');
-    setTimeout(() => playSound('beep'), 200);
-    setTimeout(() => playSound('beep'), 400);
-    alert("📻 Emisión de radio recibida (3 pitidos de frecuencia). Revisa la tabla de la Carta 04.");
-  }
+    async function hydrateState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedCaseId && CASES[saved.selectedCaseId]) {
+              appState.selectedCaseId = saved.selectedCaseId;
+            }
+            if (typeof saved.isMuted === `boolean`) appState.isMuted = saved.isMuted;
+            if (saved.completedCases && typeof saved.completedCases === `object`) {
+              appState.completedCases = saved.completedCases;
+            }
+            if (saved.activeCaseId && CASES[saved.activeCaseId]) {
+              appState.activeCaseId = saved.activeCaseId;
+              appState.remainingSeconds = Number.isFinite(saved.remainingSeconds) ? saved.remainingSeconds : CASES[saved.activeCaseId].durationMinutes * 60;
+              appState.totalSeconds = Number.isFinite(saved.totalSeconds) ? saved.totalSeconds : CASES[saved.activeCaseId].durationMinutes * 60;
+              appState.comboSolved = Boolean(saved.comboSolved);
+              appState.finalSolved = Boolean(saved.finalSolved);
+              appState.penaltiesCount = Number(saved.penaltiesCount) || 0;
+              appState.overtimeAddedSeconds = Number(saved.overtimeAddedSeconds) || 0;
+              appState.audioPlayCount = Number(saved.audioPlayCount) || 0;
+              appState.transcriptVisible = Boolean(saved.transcriptVisible);
+              appState.unlockedHints = Array.isArray(saved.unlockedHints) ? saved.unlockedHints : [];
+              appState.logs = Array.isArray(saved.logs) ? saved.logs : [];
+              appState.timerPaused = Boolean(saved.timerPaused);
 
-  function validarClaveFinal() {
-    const inputClave = document.getElementById('input-final-code').value.trim().toUpperCase();
-    const config = DATOS_CASOS[casoActual];
-    const feedback = document.getElementById('game-feedback');
-
-    if (inputClave === config.finalCode.toUpperCase()) {
-      clearInterval(timerInterval);
-      playSound('success');
-      feedback.className = "feedback success";
-      feedback.innerHTML = "🏆 ¡CASO RESUELTO CON ÉXITO! Has completado la misión a tiempo.";
-    } else {
-      playSound('error');
-      feedback.className = "feedback error";
-      feedback.innerHTML = "❌ Clave final incorrecta.";
+              if (saved.screen === `dashboard` && !appState.finalSolved) {
+                appState.screen = `dashboard`;
+              } else if (saved.screen === `victory` && appState.finalSolved) {
+                appState.screen = `victory`;
+              } else if (saved.screen === `cases`) {
+                appState.screen = `cases`;
+              }
+            } else if (saved.screen === `cases`) {
+              appState.screen = `cases`;
+            }
+          }
+        }
+      } catch (err) {
+        // Fallback to clean initial state
+      }
     }
-  }
 
-  function volverAlMenu() {
-    clearInterval(timerInterval);
-    showScreen('screen-menu');
-  }
-</script>
+    // =========================================================================
+    // WEB AUDIO API ENGINE (Synthesized SFX & Case Audio Clues)
+    // =========================================================================
+    function ensureAudioContext() {
+      if (appState.isMuted) return null;
+      const AudioContextRef = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextRef) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextRef();
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 64;
+        analyserNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === `suspended`) {
+        audioCtx.resume();
+      }
+      appState.audioEnabled = true;
+      updateAudioStatusBadge();
+      return audioCtx;
+    }
 
+    function updateAudioStatusBadge() {
+      const badge = document.getElementById(`audio-status-badge`);
+      const muteLabel = document.getElementById(`mute-label`);
+      if (badge) {
+        if (appState.isMuted) {
+          badge.className = `badge is-amber`;
+          badge.innerHTML = `<i data-lucide="volume-x" width="14" height="14" aria-hidden="true"></i> Audio: Silenciado`;
+        } else if (appState.audioEnabled) {
+          badge.className = `badge is-cyan`;
+          badge.innerHTML = `<i data-lucide="volume-2" width="14" height="14" aria-hidden="true"></i> Audio: Activo`;
+        } else {
+          badge.className = `badge`;
+          badge.innerHTML = `<i data-lucide="volume-x" width="14" height="14" aria-hidden="true"></i> Audio: En espera`;
+        }
+      }
+      if (muteLabel) {
+        muteLabel.textContent = appState.isMuted ? `Reactivar Audio` : (appState.audioEnabled ? `Silenciar` : `Activar Audio`);
+      }
+      refreshIcons();
+    }
+
+    function toggleAudioMute() {
+      appState.isMuted = !appState.isMuted;
+      if (appState.isMuted) {
+        stopClueAudio();
+      } else {
+        ensureAudioContext();
+        playTone(660, 0.08, `sine`, 0.08);
+      }
+      updateAudioStatusBadge();
+      persistState();
+    }
+
+    function playTone(freq, duration, type, gainLevel, startOffset) {
+      const ctx = ensureAudioContext();
+      if (!ctx || appState.isMuted) return;
+      const now = ctx.currentTime + (startOffset || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || `sine`;
+      osc.frequency.setValueAtTime(freq, now);
+
+      const peak = gainLevel || 0.1;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      if (analyserNode) {
+        gain.connect(analyserNode);
+      } else {
+        gain.connect(ctx.destination);
+      }
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+      return osc;
+    }
+
+    function playBootChime() {
+      playTone(392, 0.12, `triangle`, 0.09, 0);
+      playTone(523.25, 0.14, `triangle`, 0.09, 0.09);
+      playTone(783.99, 0.24, `sine`, 0.1, 0.18);
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 0.14, `sine`, 0.1, 0);
+      playTone(659.25, 0.14, `sine`, 0.1, 0.1);
+      playTone(1046.5, 0.3, `triangle`, 0.11, 0.2);
+    }
+
+    function playErrorBuzz() {
+      playTone(150, 0.16, `sawtooth`, 0.09, 0);
+      playTone(118, 0.24, `sawtooth`, 0.09, 0.14);
+    }
+
+    function playVictoryFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      notes.forEach((n, idx) => {
+        playTone(n, idx === notes.length - 1 ? 0.55 : 0.18, `triangle`, 0.1, idx * 0.11);
+      });
+    }
+
+    function stopClueAudio() {
+      cluePlaybackTimerIds.forEach((id) => clearTimeout(id));
+      cluePlaybackTimerIds = [];
+      cluePlaybackNodes.forEach((node) => {
+        try { node.stop(); } catch (e) {}
+      });
+      cluePlaybackNodes = [];
+      isCluePlaying = false;
+      const label = document.getElementById(`play-clue-label`);
+      const btn = document.getElementById(`btn-play-clue`);
+      if (label) label.textContent = `Reproducir Carta 04`;
+      if (btn) btn.classList.remove(`is-active`);
+      drawIdleWaveform();
+    }
+
+    function toggleClueAudio() {
+      if (isCluePlaying) {
+        stopClueAudio();
+        return;
+      }
+      if (appState.isMuted) {
+        appState.isMuted = false;
+        updateAudioStatusBadge();
+      }
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const c = CASES[appState.activeCaseId];
+      if (!c) return;
+
+      isCluePlaying = true;
+      appState.audioPlayCount += 1;
+      const countEl = document.getElementById(`audio-play-count`);
+      if (countEl) countEl.textContent = `Reproducciones: ` + appState.audioPlayCount;
+      const label = document.getElementById(`play-clue-label`);
+      if (label) label.textContent = `Detener Señal`;
+
+      addLog(`Señal de Carta 04 reproducida.`, `note`);
+      persistState();
+
+      let totalDurationMs = 3200;
+
+      if (c.id === `orbital`) {
+        // Encode 9 - 0 - 2 in crisp orbital telemetry pulses
+        let t = 0.05;
+        for (let i = 0; i < 9; i++) {
+          const osc = playTone(980, 0.09, `sine`, 0.1, t);
+          if (osc) cluePlaybackNodes.push(osc);
+          t += 0.16;
+        }
+        // Neutral carrier for 0
+        const zeroCarrier = playTone(220, 0.55, `sine`, 0.04, t + 0.18);
+        if (zeroCarrier) cluePlaybackNodes.push(zeroCarrier);
+        t += 0.95;
+        // 2 closing pings
+        for (let j = 0; j < 2; j++) {
+          const osc = playTone(660, 0.22, `triangle`, 0.12, t);
+          if (osc) cluePlaybackNodes.push(osc);
+          t += 0.36;
+        }
+        totalDurationMs = Math.ceil((t + 0.3) * 1000);
+      } else if (c.id === `noir`) {
+        // Encode 1 - 9 - 2 - 8 in rotary dial & typewriter bursts
+        const digits = [1, 9, 2, 8];
+        let t = 0.08;
+        const pad = playTone(146.83, 3.8, `triangle`, 0.035, 0);
+        if (pad) cluePlaybackNodes.push(pad);
+        digits.forEach((d) => {
+          for (let k = 0; k < d; k++) {
+            const osc = playTone(440 + (k % 2) * 40, 0.06, `square`, 0.055, t);
+            if (osc) cluePlaybackNodes.push(osc);
+            t += 0.11;
+          }
+          t += 0.42;
+        });
+        totalDurationMs = Math.ceil((t + 0.25) * 1000);
+      } else {
+        // Case 3: 7 ritual gothic bell strikes for SANCTUM
+        const bellFreqs = [293.66, 329.63, 349.23, 329.63, 293.66, 261.63, 220.0];
+        let t = 0.08;
+        const drone = playTone(110, 4.6, `sawtooth`, 0.028, 0);
+        if (drone) cluePlaybackNodes.push(drone);
+        bellFreqs.forEach((freq) => {
+          const fundamental = playTone(freq, 0.48, `sine`, 0.11, t);
+          const overtone = playTone(freq * 2.01, 0.32, `triangle`, 0.05, t);
+          if (fundamental) cluePlaybackNodes.push(fundamental);
+          if (overtone) cluePlaybackNodes.push(overtone);
+          t += 0.62;
+        });
+        totalDurationMs = Math.ceil((t + 0.35) * 1000);
+      }
+
+      animateLiveWaveform();
+      const endTimer = setTimeout(() => {
+        stopClueAudio();
+      }, totalDurationMs);
+      cluePlaybackTimerIds.push(endTimer);
+    }
+
+    function getThemeColor(varName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    }
+
+    function drawIdleWaveform() {
+      cancelAnimationFrame(waveformRafId);
+      const canvas = document.getElementById(`audio-waveform`);
+      if (!canvas) return;
+      const ctx2d = canvas.getContext(`2d`);
+      if (!ctx2d) return;
+      canvas.width = canvas.offsetWidth || 480;
+      canvas.height = canvas.offsetHeight || 76;
+
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      const lineColor = getThemeColor(`--outline`);
+      ctx2d.strokeStyle = lineColor;
+      ctx2d.lineWidth = 1.5;
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, canvas.height / 2);
+      ctx2d.lineTo(canvas.width, canvas.height / 2);
+      ctx2d.stroke();
+    }
+
+    function animateLiveWaveform() {
+      cancelAnimationFrame(waveformRafId);
+      const canvas = document.getElementById(`audio-waveform`);
+      if (!canvas || !analyserNode) return;
+      const ctx2d = canvas.getContext(`2d`);
+      if (!ctx2d) return;
+      canvas.width = canvas.offsetWidth || 480;
+      canvas.height = canvas.offsetHeight || 76;
+
+      const bufferLength = analyserNode.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      const barColor = getThemeColor(`--secondary`);
+      const peakColor = getThemeColor(`--primary`);
+
+      function renderFrame() {
+        if (!isCluePlaying) return;
+        analyserNode.getByteFrequencyData(dataArray);
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+
+        const barCount = Math.min(32, bufferLength);
+        const gap = 4;
+        const barWidth = Math.max(4, (canvas.width - gap * (barCount - 1)) / barCount);
+
+        for (let i = 0; i < barCount; i++) {
+          const val = dataArray[i] / 255;
+          const barHeight = Math.max(4, val * (canvas.height - 14));
+          const x = i * (barWidth + gap);
+          const y = (canvas.height - barHeight) / 2;
+          ctx2d.fillStyle = val > 0.6 ? peakColor : barColor;
+          ctx2d.fillRect(x, y, barWidth, barHeight);
+        }
+        waveformRafId = requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+    }
+
+    // =========================================================================
+    // NAVIGATION & SCREENS
+    // =========================================================================
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showScreen(screenName) {
+      appState.screen = screenName;
+      const views = {
+        welcome: document.getElementById(`view-welcome`),
+        cases: document.getElementById(`view-cases`),
+        dashboard: document.getElementById(`view-dashboard`),
+        victory: document.getElementById(`view-victory`)
+      };
+      Object.keys(views).forEach((key) => {
+        if (views[key]) {
+          views[key].classList.toggle(`is-hidden`, key !== screenName);
+        }
+      });
+
+      const navCasesBtn = document.getElementById(`btn-nav-cases`);
+      if (navCasesBtn) {
+        navCasesBtn.classList.toggle(`is-hidden`, screenName === `welcome` || screenName === `cases`);
+      }
+      refreshIcons();
+    }
+
+    function startExperience() {
+      ensureAudioContext();
+      playBootChime();
+      renderCasesGrid();
+      selectCase(appState.selectedCaseId || `orbital`);
+      showScreen(`cases`);
+      persistState();
+    }
+
+    function backToWelcome() {
+      showScreen(`welcome`);
+      persistState();
+    }
+
+    function navigateToCases(btn) {
+      stopClueAudio();
+      pauseTimerLoop();
+      renderCasesGrid();
+      selectCase(appState.activeCaseId || appState.selectedCaseId || `orbital`);
+      showScreen(`cases`);
+      persistState();
+    }
+
+    // =========================================================================
+    // CASE SELECTION & BRIEFING
+    // =========================================================================
+    function renderCasesGrid() {
+      const grid = document.getElementById(`cases-grid`);
+      if (!grid) return;
+
+      const caseList = [CASES.orbital, CASES.noir, CASES.ritual];
+      grid.innerHTML = caseList.map((c) => {
+        const isSelected = appState.selectedCaseId === c.id;
+        const solvedInfo = appState.completedCases[c.id];
+        const inProgress = appState.activeCaseId === c.id && !appState.finalSolved;
+
+        let statusBadge = `<span class="badge">Disponible</span>`;
+        if (solvedInfo) {
+          statusBadge = `<span class="badge is-cyan">Resuelto · Rango ${solvedInfo.rank}</span>`;
+        } else if (inProgress) {
+          statusBadge = `<span class="badge is-amber">En curso · ${formatTime(appState.remainingSeconds)}</span>`;
+        }
+
+        return `
+          <button
+            type="button"
+            class="case-card ${isSelected ? `is-selected` : ``}"
+            onclick="selectCase('${c.id}')"
+            aria-pressed="${isSelected ? `true` : `false`}"
+          >
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="case-meta-row">
+                <span class="badge is-pink">${c.numberLabel} · ${c.genre}</span>
+                ${statusBadge}
+              </div>
+              <h2 class="card-title">${c.title}</h2>
+              <p class="lede" style="font-size: 0.9rem;">${c.story}</p>
+            </div>
+            <div class="case-stats">
+              <div class="stat-box">
+                <span class="mono-label">Cronómetro</span>
+                <span class="stat-value">${c.durationMinutes}:00 min</span>
+              </div>
+              <div class="stat-box">
+                <span class="mono-label">Módulos</span>
+                <span class="stat-value">A+B · Audio · Llave</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function selectCase(caseId) {
+      if (!CASES[caseId]) return;
+      appState.selectedCaseId = caseId;
+      renderCasesGrid();
+
+      const c = CASES[caseId];
+      const panel = document.getElementById(`case-briefing-panel`);
+      const genreBadge = document.getElementById(`briefing-genre-badge`);
+      const durBadge = document.getElementById(`briefing-duration-badge`);
+      const titleEl = document.getElementById(`briefing-title`);
+      const storyEl = document.getElementById(`briefing-story`);
+      const statusText = document.getElementById(`briefing-status-text`);
+      const resumeBtn = document.getElementById(`btn-resume-case`);
+      const launchBtn = document.getElementById(`btn-launch-case`);
+
+      if (panel) panel.classList.remove(`is-hidden`);
+      if (genreBadge) genreBadge.textContent = `${c.numberLabel} · ${c.genre}`;
+      if (durBadge) durBadge.textContent = `${c.durationMinutes} minutos`;
+      if (titleEl) titleEl.textContent = c.title;
+      if (storyEl) storyEl.textContent = c.story;
+
+      const hasInProgress = appState.activeCaseId === caseId && !appState.finalSolved;
+      if (resumeBtn) resumeBtn.classList.toggle(`is-hidden`, !hasInProgress);
+      if (launchBtn) {
+        launchBtn.innerHTML = hasInProgress
+          ? `<i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i> Reiniciar Caso desde ${c.durationMinutes}:00`
+          : `<i data-lucide="play" width="18" height="18" aria-hidden="true"></i> Confirmar Instrucciones e Iniciar Cronómetro`;
+      }
+
+      if (statusText) {
+        if (appState.completedCases[caseId]) {
+          statusText.textContent = `Completado (Rango ${appState.completedCases[caseId].rank})`;
+        } else if (hasInProgress) {
+          statusText.textContent = `Partida guardada (${formatTime(appState.remainingSeconds)} restantes)`;
+        } else {
+          statusText.textContent = `Listo para iniciar`;
+        }
+      }
+
+      refreshIcons();
+      persistState();
+    }
+
+    function acknowledgeAndLaunchCase() {
+      ensureAudioContext();
+      const c = CASES[appState.selectedCaseId];
+      if (!c) return;
+
+      appState.activeCaseId = c.id;
+      appState.totalSeconds = c.durationMinutes * 60;
+      appState.remainingSeconds = appState.totalSeconds;
+      appState.timerPaused = false;
+      appState.comboSolved = false;
+      appState.finalSolved = false;
+      appState.penaltiesCount = 0;
+      appState.overtimeAddedSeconds = 0;
+      appState.audioPlayCount = 0;
+      appState.transcriptVisible = false;
+      appState.unlockedHints = [];
+      appState.logs = [];
+
+      addLog(`Misión iniciada: ${c.title} (${c.durationMinutes}:00).`, `ok`);
+      playBootChime();
+      openActiveDashboard(true);
+    }
+
+    function resumeSavedCase() {
+      ensureAudioContext();
+      if (!appState.activeCaseId || !CASES[appState.activeCaseId]) return;
+      appState.timerPaused = false;
+      openActiveDashboard(true);
+    }
+
+    // =========================================================================
+    // ACTIVE GAME DASHBOARD & TIMER
+    // =========================================================================
+    function openActiveDashboard(autoStartTimer) {
+      const c = CASES[appState.activeCaseId];
+      if (!c) return;
+
+      const caseBadge = document.getElementById(`dash-case-badge`);
+      const genreBadge = document.getElementById(`dash-genre-badge`);
+      const titleEl = document.getElementById(`dash-case-title`);
+      const comboInst = document.getElementById(`combo-instruction`);
+      const audioDesc = document.getElementById(`audio-clue-desc`);
+      const transcriptBox = document.getElementById(`audio-transcript-box`);
+      const finalInst = document.getElementById(`final-instruction`);
+      const finalInput = document.getElementById(`input-final-code`);
+      const formulaInput = document.getElementById(`input-formula-code`);
+      const playCountEl = document.getElementById(`audio-play-count`);
+
+      if (caseBadge) caseBadge.textContent = c.numberLabel;
+      if (genreBadge) genreBadge.textContent = c.genre;
+      if (titleEl) titleEl.textContent = c.title;
+      if (comboInst) comboInst.textContent = c.comboInstruction;
+      if (audioDesc) audioDesc.textContent = c.audioDesc;
+      if (transcriptBox) {
+        transcriptBox.textContent = c.audioTranscript;
+        transcriptBox.classList.toggle(`is-hidden`, !appState.transcriptVisible);
+      }
+      if (finalInst) finalInst.textContent = c.finalInstruction;
+      if (finalInput) {
+        finalInput.placeholder = c.finalPlaceholder;
+        finalInput.value = appState.finalSolved ? c.finalCode : ``;
+        finalInput.disabled = appState.finalSolved;
+      }
+      if (formulaInput) {
+        formulaInput.value = appState.comboSolved ? c.formulaCode : ``;
+        formulaInput.disabled = appState.comboSolved;
+      }
+      if (playCountEl) playCountEl.textContent = `Reproducciones: ` + appState.audioPlayCount;
+
+      populateCardSelects(c);
+      clearFeedback(`combo-feedback`);
+      clearFeedback(`final-feedback`);
+      if (appState.comboSolved) {
+        setFeedback(`combo-feedback`, `is-success`, `Combinación validada (${c.formulaCode}). Acceso a la Carta 04 y sincronización de cierre confirmados.`);
+      }
+
+      renderDashboardStatus();
+      renderHints();
+      renderLogs();
+      showScreen(`dashboard`);
+      drawIdleWaveform();
+
+      if (autoStartTimer && !appState.finalSolved && appState.remainingSeconds > 0) {
+        startTimerLoop();
+      } else {
+        updateTimerUI();
+      }
+      persistState();
+    }
+
+    function populateCardSelects(c) {
+      const selA = document.getElementById(`select-card-a`);
+      const selB = document.getElementById(`select-card-b`);
+      if (!selA || !selB) return;
+
+      const optionsMarkup = [`<option value="">Selecciona una carta…</option>`]
+        .concat(c.cards.map((card) => `<option value="${card.id}">${card.name}</option>`))
+        .join(``);
+
+      selA.innerHTML = optionsMarkup;
+      selB.innerHTML = optionsMarkup;
+
+      if (appState.comboSolved) {
+        selA.value = c.validCardPair[0];
+        selB.value = c.validCardPair[1];
+        selA.disabled = true;
+        selB.disabled = true;
+      } else {
+        selA.disabled = false;
+        selB.disabled = false;
+      }
+      updateCardSelectionPreview();
+    }
+
+    function updateCardSelectionPreview() {
+      const c = CASES[appState.activeCaseId];
+      if (!c) return;
+      const selA = document.getElementById(`select-card-a`);
+      const selB = document.getElementById(`select-card-b`);
+      const prevA = document.getElementById(`preview-card-a`);
+      const prevB = document.getElementById(`preview-card-b`);
+
+      const cardA = selA ? c.cards.find((item) => item.id === selA.value) : null;
+      const cardB = selB ? c.cards.find((item) => item.id === selB.value) : null;
+
+      if (prevA) prevA.textContent = cardA ? cardA.summary : `Ninguna carta seleccionada.`;
+      if (prevB) prevB.textContent = cardB ? cardB.summary : `Ninguna carta seleccionada.`;
+    }
+
+    function formatTime(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, `0`)}:${String(secs).padStart(2, `0`)}`;
+    }
+
+    function startTimerLoop() {
+      pauseTimerLoop();
+      if (appState.finalSolved || appState.remainingSeconds <= 0) {
+        updateTimerUI();
+        return;
+      }
+      appState.timerRunning = true;
+      appState.timerPaused = false;
+      updateTimerUI();
+      timerIntervalId = setInterval(() => {
+        if (appState.timerPaused || appState.finalSolved) return;
+        if (appState.remainingSeconds > 0) {
+          appState.remainingSeconds -= 1;
+          updateTimerUI();
+          if (appState.remainingSeconds % 5 === 0) {
+            persistState();
+          }
+        }
+        if (appState.remainingSeconds <= 0) {
+          appState.remainingSeconds = 0;
+          pauseTimerLoop();
+          playErrorBuzz();
+          addLog(`Tiempo agotado (00:00).`, `err`);
+          updateTimerUI();
+          persistState();
+        }
+      }, 1000);
+    }
+
+    function pauseTimerLoop() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+      appState.timerRunning = false;
+    }
+
+    function toggleTimerPause() {
+      if (appState.finalSolved || appState.remainingSeconds <= 0) return;
+      if (appState.timerPaused) {
+        appState.timerPaused = false;
+        startTimerLoop();
+        addLog(`Cronómetro reanudado.`, `note`);
+      } else {
+        appState.timerPaused = true;
+        pauseTimerLoop();
+        addLog(`Cronómetro en pausa.`, `note`);
+      }
+      updateTimerUI();
+      persistState();
+    }
+
+    function grantOvertime() {
+      appState.remainingSeconds += 300;
+      appState.overtimeAddedSeconds += 300;
+      appState.timerPaused = false;
+      addLog(`Prórroga de +05:00 min concedida.`, `note`);
+      playTone(587.33, 0.16, `sine`, 0.08, 0);
+      startTimerLoop();
+      persistState();
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById(`timer-display`);
+      const bar = document.getElementById(`hud-timer-bar`);
+      const stateLabel = document.getElementById(`timer-state-label`);
+      const pauseLabel = document.getElementById(`pause-btn-label`);
+      const timeoutBanner = document.getElementById(`timeout-banner`);
+      const penEl = document.getElementById(`hud-penalties`);
+      const hintsEl = document.getElementById(`hud-hints-used`);
+
+      if (display) display.textContent = formatTime(appState.remainingSeconds);
+      if (penEl) penEl.textContent = String(appState.penaltiesCount);
+      if (hintsEl) hintsEl.textContent = `${appState.unlockedHints.length}/3`;
+
+      if (bar) {
+        bar.classList.remove(`is-warning`, `is-critical`);
+        if (appState.remainingSeconds <= 180) {
+          bar.classList.add(`is-critical`);
+        } else if (appState.remainingSeconds <= 600) {
+          bar.classList.add(`is-warning`);
+        }
+      }
+
+      if (stateLabel) {
+        if (appState.finalSolved) {
+          stateLabel.textContent = `Detenido (Resuelto)`;
+          stateLabel.style.color = `var(--secondary)`;
+        } else if (appState.remainingSeconds <= 0) {
+          stateLabel.textContent = `Tiempo Agotado`;
+          stateLabel.style.color = `var(--error)`;
+        } else if (appState.timerPaused) {
+          stateLabel.textContent = `En Pausa`;
+          stateLabel.style.color = `var(--tertiary)`;
+        } else {
+          stateLabel.textContent = `En Curso`;
+          stateLabel.style.color = `var(--secondary)`;
+        }
+      }
+
+      if (pauseLabel) {
+        pauseLabel.textContent = appState.timerPaused ? `Reanudar` : `Pausar`;
+      }
+
+      if (timeoutBanner) {
+        timeoutBanner.classList.toggle(`is-hidden`, appState.remainingSeconds > 0 || appState.finalSolved);
+      }
+    }
+
+    function applyTimePenalty(reason) {
+      appState.penaltiesCount += 1;
+      appState.remainingSeconds = Math.max(0, appState.remainingSeconds - PENALTY_SECONDS);
+      playErrorBuzz();
+      addLog(`Penalización −02:00 min: ${reason}`, `err`);
+
+      const bar = document.getElementById(`hud-timer-bar`);
+      if (bar) {
+        bar.classList.add(`is-penalty-flash`);
+        setTimeout(() => bar.classList.remove(`is-penalty-flash`), 650);
+      }
+      if (appState.remainingSeconds <= 0) {
+        pauseTimerLoop();
+      }
+      updateTimerUI();
+      persistState();
+    }
+
+    function resetCurrentCase(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i> <span>¿Confirmar?</span>`;
+        refreshIcons();
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> <span>Reiniciar</span>`;
+            refreshIcons();
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> <span>Reiniciar</span>`;
+      stopClueAudio();
+      appState.selectedCaseId = appState.activeCaseId;
+      acknowledgeAndLaunchCase();
+    }
+
+    // =========================================================================
+    // PUZZLE VALIDATION: MODULE 1 (CARD COMBO), MODULE 2 (AUDIO), MODULE 3 (FINAL)
+    // =========================================================================
+    function handleComboKeydown(ev) {
+      if (ev.key === `Enter`) verifyCombination();
+    }
+
+    function handleFinalKeydown(ev) {
+      if (ev.key === `Enter`) verifyFinalLock();
+    }
+
+    function handleNoteKeydown(ev) {
+      if (ev.key === `Enter`) addDetectiveNote();
+    }
+
+    function verifyCombination() {
+      const c = CASES[appState.activeCaseId];
+      if (!c || appState.comboSolved) return;
+
+      const selA = document.getElementById(`select-card-a`);
+      const selB = document.getElementById(`select-card-b`);
+      const inputFormula = document.getElementById(`input-formula-code`);
+
+      const valA = selA ? selA.value : ``;
+      const valB = selB ? selB.value : ``;
+      const code = inputFormula ? inputFormula.value.trim() : ``;
+
+      if (!valA || !valB) {
+        setFeedback(`combo-feedback`, `is-info`, `Selecciona tanto la Carta A como la Carta B antes de validar la combinación.`);
+        return;
+      }
+
+      if (valA === valB) {
+        setFeedback(`combo-feedback`, `is-info`, `Debes elegir dos cartas distintas para realizar la combinación.`);
+        return;
+      }
+
+      if (!code) {
+        setFeedback(`combo-feedback`, `is-info`, `Ingresa el resultado numérico de la fórmula (Carta A + Carta B).`);
+        return;
+      }
+
+      const pairMatches =
+        (valA === c.validCardPair[0] && valB === c.validCardPair[1]) ||
+        (valA === c.validCardPair[1] && valB === c.validCardPair[0]);
+
+      if (pairMatches && code === c.formulaCode) {
+        appState.comboSolved = true;
+        if (selA) selA.disabled = true;
+        if (selB) selB.disabled = true;
+        if (inputFormula) inputFormula.disabled = true;
+
+        playSuccessChime();
+        setFeedback(`combo-feedback`, `is-success`, `¡Fórmula ${c.formulaCode} confirmada! Las cartas ${valA} y ${valB} encajan a la perfección. Procedan a analizar la señal de la Carta 04.`);
+        addLog(`Combinación correcta (${valA} + ${valB} = ${c.formulaCode}).`, `ok`);
+        renderDashboardStatus();
+        persistState();
+      } else if (!pairMatches && code === c.formulaCode) {
+        applyTimePenalty(`Cartas incompatibles (${valA} y ${valB}).`);
+        setFeedback(`combo-feedback`, `is-error`, `Penalización (−02:00): esas dos cartas no corresponden al mecanismo del código ${c.formulaCode}. Revisa las pistas o el mazo físico.`);
+      } else {
+        applyTimePenalty(`Fórmula incorrecta (${code}).`);
+        setFeedback(`combo-feedback`, `is-error`, `Penalización (−02:00): el código ${code} no coincide con la suma correcta de las cartas elegidas.`);
+      }
+    }
+
+    function toggleTranscript() {
+      appState.transcriptVisible = !appState.transcriptVisible;
+      const box = document.getElementById(`audio-transcript-box`);
+      if (box) box.classList.toggle(`is-hidden`, !appState.transcriptVisible);
+      persistState();
+    }
+
+    function verifyFinalLock() {
+      const c = CASES[appState.activeCaseId];
+      if (!c || appState.finalSolved) return;
+
+      const input = document.getElementById(`input-final-code`);
+      const raw = input ? input.value.trim().toUpperCase() : ``;
+
+      if (!raw) {
+        setFeedback(`final-feedback`, `is-info`, `Ingresa el código maestro de la Carta 05 para intentar abrir la cerradura.`);
+        return;
+      }
+
+      if (raw === c.finalCode.toUpperCase()) {
+        appState.finalSolved = true;
+        if (input) input.disabled = true;
+        pauseTimerLoop();
+        stopClueAudio();
+        playVictoryFanfare();
+
+        addLog(`Cerradura Final Carta 05 desbloqueada (${c.finalCode}).`, `ok`);
+        recordCompletion(c);
+        renderDashboardStatus();
+        updateTimerUI();
+        renderVictoryScreen(c);
+        showScreen(`victory`);
+        persistState();
+      } else {
+        applyTimePenalty(`Código final errado (${raw}).`);
+        setFeedback(`final-feedback`, `is-error`, `Penalización (−02:00): "${raw}" no abre la Carta 05. Verifica la pista sonora de la Carta 04.`);
+      }
+    }
+
+    function recordCompletion(c) {
+      const elapsed = Math.max(0, appState.totalSeconds + appState.overtimeAddedSeconds - appState.remainingSeconds);
+      const ratio = appState.remainingSeconds / appState.totalSeconds;
+      let rank = `B`;
+      let caption = `Misión Cumplida bajo Presión`;
+
+      if (appState.penaltiesCount === 0 && ratio >= 0.45 && appState.overtimeAddedSeconds === 0) {
+        rank = `S`;
+        caption = `Sincronización Impecable`;
+      } else if (appState.penaltiesCount <= 1 && ratio >= 0.25 && appState.overtimeAddedSeconds === 0) {
+        rank = `A`;
+        caption = `Resolución Sobresaliente`;
+      } else if (appState.overtimeAddedSeconds > 0 || appState.remainingSeconds === 0) {
+        rank = `C`;
+        caption = `Escape en Prórroga`;
+      }
+
+      appState.completedCases[c.id] = {
+        rank,
+        caption,
+        remainingSeconds: appState.remainingSeconds,
+        elapsedSeconds: elapsed,
+        penaltiesCount: appState.penaltiesCount,
+        hintsCount: appState.unlockedHints.length
+      };
+    }
+
+    function renderVictoryScreen(c) {
+      const info = appState.completedCases[c.id];
+      const titleEl = document.getElementById(`victory-title`);
+      const summaryEl = document.getElementById(`victory-summary`);
+      const rankEl = document.getElementById(`victory-rank`);
+      const rankCaptionEl = document.getElementById(`victory-rank-caption`);
+      const remEl = document.getElementById(`stat-remaining`);
+      const elapEl = document.getElementById(`stat-elapsed`);
+      const penEl = document.getElementById(`stat-penalties`);
+      const hintsEl = document.getElementById(`stat-hints`);
+
+      if (titleEl) titleEl.textContent = `${c.title} — Completado`;
+      if (summaryEl) summaryEl.textContent = c.victoryText;
+      if (info) {
+        if (rankEl) rankEl.textContent = info.rank;
+        if (rankCaptionEl) rankCaptionEl.textContent = info.caption;
+        if (remEl) remEl.textContent = formatTime(info.remainingSeconds);
+        if (elapEl) elapEl.textContent = formatTime(info.elapsedSeconds);
+        if (penEl) penEl.textContent = `${info.penaltiesCount} (−${formatTime(info.penaltiesCount * PENALTY_SECONDS)})`;
+        if (hintsEl) hintsEl.textContent = `${info.hintsCount} / 3`;
+      }
+    }
+
+    function exportMissionReport() {
+      const c = CASES[appState.activeCaseId || appState.selectedCaseId];
+      if (!c) return;
+      const info = appState.completedCases[c.id];
+      const lines = [
+        `TRILOGÍA ESCAPE ROOM — REPORTE DE MISIÓN`,
+        `Expediente: ${c.numberLabel} · ${c.title} (${c.genre})`,
+        `Estado: ${info ? `RESUELTO (Rango ${info.rank})` : `EN PROGRESO`}`,
+        `Tiempo restante: ${formatTime(appState.remainingSeconds)}`,
+        `Penalizaciones: ${appState.penaltiesCount}`,
+        `Pistas usadas: ${appState.unlockedHints.length}/3`,
+        ``,
+        `BITÁCORA DE EVENTOS:`,
+        ...appState.logs.slice().reverse().map((l) => `[${l.time}] ${l.text}`)
+      ];
+      const content = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `bitacora-${c.id}.txt`
+        });
+      }
+    }
+
+    // =========================================================================
+    // UI HELPERS: STATUS, HINTS, LOGS, FEEDBACK
+    // =========================================================================
+    function renderDashboardStatus() {
+      const comboBadge = document.getElementById(`combo-status-badge`);
+      const btnCombo = document.getElementById(`btn-verify-combo`);
+      const finalBadge = document.getElementById(`final-status-badge`);
+      const step1Row = document.getElementById(`step-1-row`);
+      const step1Tag = document.getElementById(`step-1-tag`);
+      const step2Row = document.getElementById(`step-2-row`);
+      const step2Tag = document.getElementById(`step-2-tag`);
+      const step3Row = document.getElementById(`step-3-row`);
+      const step3Tag = document.getElementById(`step-3-tag`);
+
+      if (comboBadge) {
+        comboBadge.className = appState.comboSolved ? `badge is-cyan` : `badge is-pink`;
+        comboBadge.textContent = appState.comboSolved ? `Validada` : `Pendiente`;
+      }
+      if (btnCombo) btnCombo.disabled = appState.comboSolved;
+
+      if (finalBadge) {
+        finalBadge.className = appState.finalSolved ? `badge is-cyan` : `badge is-amber`;
+        finalBadge.textContent = appState.finalSolved ? `Desbloqueada` : `Bloqueada`;
+      }
+
+      if (step1Row && step1Tag) {
+        step1Row.className = `progress-step ${appState.comboSolved ? `is-done` : `is-active`}`;
+        step1Tag.className = `badge ${appState.comboSolved ? `is-cyan` : `is-pink`}`;
+        step1Tag.textContent = appState.comboSolved ? `Completado` : `Activo`;
+      }
+
+      if (step2Row && step2Tag) {
+        const audioDone = appState.audioPlayCount > 0 || appState.finalSolved;
+        step2Row.className = `progress-step ${audioDone ? `is-done` : (appState.comboSolved ? `is-active` : ``)}`;
+        step2Tag.className = `badge ${audioDone ? `is-cyan` : (appState.comboSolved ? `is-pink` : ``)}`;
+        step2Tag.textContent = audioDone ? `Analizada` : (appState.comboSolved ? `Listo` : `En espera`);
+      }
+
+      if (step3Row && step3Tag) {
+        step3Row.className = `progress-step ${appState.finalSolved ? `is-done` : (appState.comboSolved ? `is-active` : ``)}`;
+        step3Tag.className = `badge ${appState.finalSolved ? `is-cyan` : `is-amber`}`;
+        step3Tag.textContent = appState.finalSolved ? `Resuelta` : `Bloqueada`;
+      }
+    }
+
+    function renderHints() {
+      const container = document.getElementById(`hints-container`);
+      const c = CASES[appState.activeCaseId];
+      if (!container || !c) return;
+
+      container.innerHTML = c.hints.map((hint, idx) => {
+        const isUnlocked = appState.unlockedHints.includes(idx);
+        return `
+          <div class="hint-item">
+            <div class="hint-header">
+              <strong style="font-size: 0.88rem;">${hint.title}</strong>
+              ${isUnlocked
+                ? `<span class="badge is-cyan">Abierta</span>`
+                : `<button type="button" class="btn btn-compact btn-warning" onclick="unlockHint(${idx})">Revelar</button>`
+              }
+            </div>
+            ${isUnlocked
+              ? `<p style="margin: 0; font-size: 0.88rem; color: var(--on-surface-variant);">${hint.body}</p>`
+              : ``
+            }
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function unlockHint(idx) {
+      if (!appState.unlockedHints.includes(idx)) {
+        appState.unlockedHints.push(idx);
+        addLog(`Pista ${idx + 1} revelada.`, `note`);
+        playTone(540, 0.08, `sine`, 0.06, 0);
+        renderHints();
+        updateTimerUI();
+        persistState();
+      }
+    }
+
+    function addLog(text, kind) {
+      const entry = {
+        time: formatTime(appState.remainingSeconds),
+        text,
+        kind: kind || `note`
+      };
+      appState.logs.unshift(entry);
+      if (appState.logs.length > 40) appState.logs.pop();
+      renderLogs();
+    }
+
+    function addDetectiveNote() {
+      const input = document.getElementById(`input-note`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = ``;
+      addLog(`Nota: ${text}`, `note`);
+      playTone(480, 0.05, `sine`, 0.05, 0);
+      persistState();
+    }
+
+    function renderLogs() {
+      const feed = document.getElementById(`log-feed`);
+      if (!feed) return;
+      if (appState.logs.length === 0) {
+        feed.innerHTML = `<li class="log-entry"><span class="log-time">--:--</span><span>Sin eventos registrados aún.</span></li>`;
+        return;
+      }
+      feed.innerHTML = appState.logs.map((item) => {
+        const cls = item.kind === `ok` ? `is-ok` : (item.kind === `err` ? `is-err` : `is-note`);
+        return `
+          <li class="log-entry ${cls}">
+            <span class="log-time">[${item.time}]</span>
+            <span>${escapeHtml(item.text)}</span>
+          </li>
+        `;
+      }).join(``);
+    }
+
+    function setFeedback(elId, typeClass, message) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.className = `feedback-box ${typeClass}`;
+      const iconName = typeClass === `is-success` ? `check-circle-2` : (typeClass === `is-error` ? `alert-octagon` : `info`);
+      box.innerHTML = `<i data-lucide="${iconName}" width="18" height="18" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px;"></i><span>${escapeHtml(message)}</span>`;
+      refreshIcons();
+    }
+
+    function clearFeedback(elId) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.className = `feedback-box is-hidden`;
+      box.innerHTML = ``;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      await hydrateState();
+      updateAudioStatusBadge();
+
+      if (appState.screen === `dashboard` && appState.activeCaseId) {
+        openActiveDashboard(!appState.timerPaused);
+      } else if (appState.screen === `victory` && appState.activeCaseId) {
+        const c = CASES[appState.activeCaseId];
+        if (c) {
+          renderVictoryScreen(c);
+          showScreen(`victory`);
+        } else {
+          showScreen(`welcome`);
+        }
+      } else if (appState.screen === `cases`) {
+        renderCasesGrid();
+        selectCase(appState.selectedCaseId || `orbital`);
+        showScreen(`cases`);
+      } else {
+        showScreen(`welcome`);
+      }
+
+      refreshIcons();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
 </body>
 </html>
