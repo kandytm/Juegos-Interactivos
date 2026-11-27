@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trilogía Escape Room - PnP Studio</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding: 15px; }
+    .container { width: 100%; max-width: 450px; background: var(--card-bg); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155; }
+    
+    h1, h2, h3 { text-align: center; margin-bottom: 15px; color: var(--text); }
+    p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; text-align: center; margin-bottom: 20px; }
+
+    button { width: 100%; background: var(--accent); color: #000; font-weight: 700; border: none; padding: 14px; font-size: 1rem; border-radius: 10px; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
+    button:hover { background: var(--accent-hover); color: #fff; }
+    button.btn-danger { background: var(--danger); color: #fff; }
+    button.btn-secondary { background: #334155; color: var(--text); }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Timer Display */
+    .timer-card { background: #090d16; border: 2px solid var(--accent); border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 20px; }
+    .timer-digits { font-size: 2.5rem; font-weight: 900; font-family: monospace; color: var(--accent); }
+
+    /* Forms & Inputs */
+    .form-group { margin-bottom: 15px; text-align: left; }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; }
+    select, input { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: var(--text); font-size: 1rem; text-align: center; }
+
+    .feedback { padding: 12px; border-radius: 8px; font-weight: bold; text-align: center; margin-top: 15px; font-size: 0.9rem; }
+    .feedback.success { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
+    .feedback.error { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- PANTALLA 1: DESBLOQUEO DE AUDIO MÓVIL -->
+  <div id="screen-welcome" class="screen active">
+    <h1>🎲 Trilogía Escape Room</h1>
+    <p>Presiona el botón para activar el sistema de sonido y cargar los 3 casos de investigación.</p>
+    <button id="btn-unlock-audio">INICIAR EXPERIENCIA</button>
+  </div>
+
+  <!-- PANTALLA 2: SELECTOR DE CASO -->
+  <div id="screen-menu" class="screen">
+    <h2>Selecciona tu Aventura</h2>
+    <p>Elige uno de los 3 casos disponibles para este mazo físico:</p>
+    
+    <button onclick="iniciarCaso(1)">🚀 Caso 1: Estación Orbital (Sci-Fi)</button>
+    <button onclick="iniciarCaso(2)">🕵️ Caso 2: El Archivo Confidencial (Noir)</button>
+    <button onclick="iniciarCaso(3)">🧟 Caso 3: La Noche del Ritual (Terror)</button>
+  </div>
+
+  <!-- PANTALLA 3: PANEL DEL JUEGO -->
+  <div id="screen-game" class="screen">
+    <h3 id="case-title">Caso Activo</h3>
+    
+    <!-- Temporizador -->
+    <div class="timer-card">
+      <div id="timer" class="timer-digits">45:00</div>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">SOPORTE VITAL EN CUENTA REGRESIVA</span>
+    </div>
+
+    <!-- Módulo de Validación de Fórmula de Cartas -->
+    <div class="form-group">
+      <label>1. Selecciona la Carta A y Carta B:</label>
+      <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+        <select id="select-carta-a">
+          <option value="14">Carta 02 (Val: 14)</option>
+          <option value="10">Carta 01 (Val: 10)</option>
+          <option value="08">Carta 03 (Val: 08)</option>
+        </select>
+        <select id="select-carta-b">
+          <option value="08">Carta 03 (Val: 08)</option>
+          <option value="14">Carta 02 (Val: 14)</option>
+          <option value="12">Carta 04 (Val: 12)</option>
+        </select>
+      </div>
+      <label>2. Ingresa el código según la Fórmula del Caso:</label>
+      <input type="number" id="input-formula-code" placeholder="Ej: 44">
+      <button onclick="validarFormula()" style="margin-top: 10px;">VALIDAR CÓDIGO</button>
+    </div>
+
+    <!-- Módulo Auditivo de Pistas -->
+    <div style="border-top: 1px solid #334155; padding-top: 15px; margin-top: 15px;">
+      <button onclick="reproducirAudioPista()" class="btn-secondary">📻 Escuchar Pista Sonora (Carta 04)</button>
+    </div>
+
+    <!-- Módulo de Clave Final (Carta 05) -->
+    <div class="form-group" style="margin-top: 15px;">
+      <label>3. Desbloqueo Final (Carta 05):</label>
+      <input type="text" id="input-final-code" placeholder="Clave final (Ej: 902)">
+      <button onclick="validarClaveFinal()" class="btn-danger" style="margin-top: 10px;">RESOLVER CASO</button>
+    </div>
+
+    <div id="game-feedback"></div>
+
+    <button onclick="volverAlMenu()" class="btn-secondary" style="margin-top: 20px;">← Volver al Menú</button>
+  </div>
+
+</div>
+
+<script>
+  // 1. MOTOR DE AUDIO SINTÉTICO (Web Audio API)
+  let audioCtx = null;
+  let timerInterval = null;
+  let tiempoRestante = 0;
+  let casoActual = 1;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  }
+
+  function playSound(type) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'success') {
+      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+      osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    } else if (type === 'beep') {
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+    }
+  }
+
+  // 2. ACTIVACIÓN Y NAVEGACIÓN
+  document.getElementById('btn-unlock-audio').addEventListener('click', () => {
+    initAudio();
+    playSound('success');
+    showScreen('screen-menu');
+  });
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // 3. LÓGICA DE CASOS
+  const DATOS_CASOS = {
+    1: { titulo: "🚀 Caso 1: Estación Orbital", tiempo: 45 * 60, formulaCode: "44", finalCode: "902" },
+    2: { titulo: "🕵️ Caso 2: El Archivo Confidencial", tiempo: 50 * 60, formulaCode: "34", finalCode: "1928" },
+    3: { titulo: "🧟 Caso 3: La Noche del Ritual", tiempo: 60 * 60, formulaCode: "61", finalCode: "SANCTUM" }
+  };
+
+  function iniciarCaso(numero) {
+    casoActual = numero;
+    const config = DATOS_CASOS[numero];
+    document.getElementById('case-title').innerText = config.titulo;
+    document.getElementById('game-feedback').innerHTML = '';
+    
+    // Iniciar Temporizador
+    tiempoRestante = config.tiempo;
+    actualizarReloj();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (tiempoRestante > 0) {
+        tiempoRestante--;
+        actualizarReloj();
+      } else {
+        clearInterval(timerInterval);
+        playSound('error');
+        alert("⏱️ ¡Tiempo agotado! El soporte vital ha colapsado.");
+      }
+    }, 1000);
+
+    showScreen('screen-game');
+  }
+
+  function actualizarReloj() {
+    const min = Math.floor(tiempoRestante / 60).toString().padStart(2, '0');
+    const sec = (tiempoRestante % 60).toString().padStart(2, '0');
+    document.getElementById('timer').innerText = `${min}:${sec}`;
+  }
+
+  // 4. VALIDACIÓN DE FÓRMULAS
+  function validarFormula() {
+    const valIngresado = document.getElementById('input-formula-code').value.trim();
+    const config = DATOS_CASOS[casoActual];
+    const feedback = document.getElementById('game-feedback');
+
+    if (valIngresado === config.formulaCode) {
+      playSound('success');
+      feedback.className = "feedback success";
+      feedback.innerHTML = "🔓 ¡Código Correcto! El sistema de la carta ha sido energizado. Ahora escucha la pista en la Carta 04.";
+    } else {
+      playSound('error');
+      feedback.className = "feedback error";
+      feedback.innerHTML = "❌ Código Incorrecto. Revisa los valores base y la fórmula del caso.";
+      tiempoRestante = Math.max(0, tiempoRestante - 120); // Penalización de 2 minutos
+    }
+  }
+
+  function reproducirAudioPista() {
+    playSound('beep');
+    setTimeout(() => playSound('beep'), 200);
+    setTimeout(() => playSound('beep'), 400);
+    alert("📻 Emisión de radio recibida (3 pitidos de frecuencia). Revisa la tabla de la Carta 04.");
+  }
+
+  function validarClaveFinal() {
+    const inputClave = document.getElementById('input-final-code').value.trim().toUpperCase();
+    const config = DATOS_CASOS[casoActual];
+    const feedback = document.getElementById('game-feedback');
+
+    if (inputClave === config.finalCode.toUpperCase()) {
+      clearInterval(timerInterval);
+      playSound('success');
+      feedback.className = "feedback success";
+      feedback.innerHTML = "🏆 ¡CASO RESUELTO CON ÉXITO! Has completado la misión a tiempo.";
+    } else {
+      playSound('error');
+      feedback.className = "feedback error";
+      feedback.innerHTML = "❌ Clave final incorrecta.";
+    }
+  }
+
+  function volverAlMenu() {
+    clearInterval(timerInterval);
+    showScreen('screen-menu');
+  }
+</script>
+
+</body>
+</html>
