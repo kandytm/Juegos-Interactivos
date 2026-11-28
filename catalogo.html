@@ -1,0 +1,3485 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>Total Nova · Consola de Juegos Print &amp; Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Neon Noir core palette */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --tertiary: #ffe04a;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffe04a;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 60%, transparent);
+      --amber-border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 8%, transparent);
+      --glass-bg: color-mix(in srgb, var(--surface-container) 82%, transparent);
+      --glass-low: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+      );
+
+      /* 2. Shared semantic, focus, type scale & spacing tokens */
+      --positive: #00ffcc;
+      --warning: #ffe04a;
+      --focus: #00ffcc;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image:
+        radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 42%),
+        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--secondary) 7%, transparent), transparent 40%),
+        var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Top utility bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container);
+      border: var(--neon-border-lit);
+      border-radius: var(--rounded);
+      color: var(--primary);
+      box-shadow: var(--neon-inset);
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .display-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .card-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .lede {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Glassmorphic Neon Noir Panels */
+    .neon-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .neon-panel.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .neon-panel.is-neutral {
+      border: 1px solid var(--outline-variant);
+      box-shadow: none;
+    }
+
+    .neon-panel.is-amber {
+      border: var(--amber-border);
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--tertiary) 8%, transparent);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: transparent;
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .badge.is-pink {
+      border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+      color: var(--primary);
+    }
+
+    .badge.is-cyan {
+      border-color: color-mix(in srgb, var(--secondary) 60%, transparent);
+      color: var(--secondary);
+    }
+
+    .badge.is-amber {
+      border-color: color-mix(in srgb, var(--tertiary) 65%, transparent);
+      color: var(--tertiary);
+    }
+
+    /* Buttons */
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition:
+        border-color var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out),
+        background-color var(--dur-short) var(--ease-out),
+        color var(--dur-short) var(--ease-out),
+        transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--surface-container);
+      color: var(--primary);
+      border: var(--neon-border-lit);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+      background: var(--surface-container-high);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--secondary);
+      border: var(--cyan-border-lit);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      text-shadow: var(--glow-text);
+      background: var(--surface-container-high);
+    }
+
+    .btn-warning {
+      background: var(--surface-container);
+      color: var(--tertiary);
+      border: var(--amber-border);
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      border-color: var(--tertiary);
+      box-shadow: var(--glow-tertiary);
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      min-height: 44px;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      transition:
+        border-color var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out),
+        background-color var(--dur-short) var(--ease-out);
+    }
+
+    .field-select {
+      padding-right: 2.25rem;
+      cursor: pointer;
+    }
+
+    .field-input.is-mono {
+      font-family: var(--font-label);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: none;
+      border-bottom-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      background: var(--surface-container);
+    }
+
+    .field-input:disabled,
+    .field-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Views */
+    .view-section {
+      display: grid;
+      gap: var(--space-xl);
+      animation: viewEnter var(--dur-short) var(--ease-out);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+    .case-card.is-locked{opacity:.62;border-style:dashed}
+    .case-card.is-mm{border-color:color-mix(in srgb,var(--tertiary) 45%,transparent)}
+    a.case-card{text-decoration:none;color:inherit}
+    @keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+    .shake{animation:shk .35s}
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Welcome Layout */
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+
+    .dual-specs {
+      display: grid;
+      gap: var(--space-sm);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .dual-specs li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--glass-low);
+      border-left: 2px solid var(--secondary);
+      border-radius: var(--rounded);
+      font-size: 0.92rem;
+    }
+
+    .dual-specs i,
+    .dual-specs svg {
+      color: var(--secondary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .role-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+
+    .role-card:hover {
+      border-color: color-mix(in srgb, var(--secondary) 50%, transparent);
+    }
+
+    .role-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .role-icon {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      border: var(--cyan-border);
+    }
+
+    .role-card.is-operator .role-icon {
+      color: var(--primary);
+      border: var(--neon-border);
+    }
+
+    /* Case Selection Layout */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .case-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      transition:
+        border-color var(--dur-short) var(--ease-out),
+        box-shadow var(--dur-short) var(--ease-out),
+        transform var(--dur-micro) var(--ease-out);
+    }
+
+    .case-card:hover {
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+      box-shadow: var(--glow-primary);
+    }
+
+    .case-card.is-selected {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary), var(--neon-inset);
+      background: var(--surface-container-high);
+    }
+
+    .case-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .case-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .stat-box {
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: 2px;
+    }
+
+    .stat-value {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: 0.95rem;
+    }
+
+    .briefing-panel {
+      border: var(--cyan-border-lit);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .briefing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .ack-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .ack-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    .ack-item svg {
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    /* Active Game Dashboard */
+    .hud-timer-bar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: var(--neon-border-lit);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+      transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .hud-timer-bar.is-warning {
+      border-color: var(--tertiary);
+      box-shadow: inset 0 0 14px color-mix(in srgb, var(--tertiary) 12%, transparent);
+    }
+
+    .hud-timer-bar.is-critical {
+      border-color: var(--error);
+      box-shadow: var(--glow-primary);
+    }
+
+    .hud-timer-bar.is-penalty-flash {
+      border-color: var(--error);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--error) 65%, transparent);
+    }
+
+    .timer-center {
+      text-align: center;
+      display: grid;
+      gap: 2px;
+    }
+
+    .timer-readout {
+      font-family: var(--font-label);
+      font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-timer-bar.is-warning .timer-readout {
+      color: var(--tertiary);
+    }
+
+    .hud-timer-bar.is-critical .timer-readout {
+      color: var(--primary);
+    }
+
+    .hud-actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+    }
+
+    .hud-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .modules-stack,
+    .sidebar-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .combo-inputs-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .formula-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .card-preview-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+
+    .mini-card-chip {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: 2px;
+    }
+
+    .mini-card-chip strong {
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--outline);
+      background: var(--surface-container-low);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .feedback-box.is-success {
+      border-left-color: var(--secondary);
+      color: var(--on-surface);
+      background: color-mix(in srgb, var(--secondary) 9%, var(--surface-container-low));
+    }
+
+    .feedback-box.is-error {
+      border-left-color: var(--error);
+      color: var(--on-surface);
+      background: color-mix(in srgb, var(--error) 12%, var(--surface-container-low));
+    }
+
+    .feedback-box.is-info {
+      border-left-color: var(--tertiary);
+      color: var(--on-surface);
+      background: color-mix(in srgb, var(--tertiary) 8%, var(--surface-container-low));
+    }
+
+    /* Audio Clue Visualizer */
+    .audio-deck {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .audio-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .waveform-canvas {
+      width: 100%;
+      height: 76px;
+      min-height: 76px;
+      display: block;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+
+    .transcript-box {
+      background: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      color: var(--secondary);
+      line-height: 1.5;
+    }
+
+    /* Progress Stepper */
+    .progress-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .progress-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .progress-step.is-done {
+      border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+    }
+
+    .progress-step.is-active {
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+
+    /* Hints Accordion */
+    .hints-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .hint-item {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .hint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Log feed */
+    .log-feed {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+    }
+
+    .log-entry.is-ok { border-left-color: var(--secondary); }
+    .log-entry.is-err { border-left-color: var(--error); }
+    .log-entry.is-note { border-left-color: var(--tertiary); }
+
+    .log-time {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Victory View */
+    .victory-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .rank-tile {
+      background: var(--surface-container-low);
+      border: var(--cyan-border-lit);
+      box-shadow: var(--cyan-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      text-align: center;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .rank-letter {
+      font-family: var(--font-headline);
+      font-size: clamp(3rem, 2.2rem + 3vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+    }
+
+    .victory-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .footer-note {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .hero-split,
+      .briefing-grid,
+      .dashboard-grid,
+      .victory-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hud-timer-bar {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hud-metrics,
+      .hud-actions-right {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+
+      .combo-inputs-grid,
+      .formula-row,
+      .card-preview-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .top-controls .btn {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+      /* Barra superior igual a la de Muerte a Medianoche */
+    #hudroot{position:sticky;top:0;z-index:40}
+    .hud{background:rgba(10,10,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--outline-variant);padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+    #view-cases #key-panel, #view-cases #cases-grid { display: none !important; }
+    .intro-hero { width: 100%; max-height: 46vh; object-fit: cover; border-radius: var(--rounded-lg); border: 1px solid var(--outline-variant); }
+    .hud-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px}
+    .hud .name{flex:1;min-width:0;font-family:var(--font-label);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hud .timer-c{flex:1;min-width:0;text-align:center}
+    .hud .timer{font-family:var(--font-label);font-weight:700;font-size:2.3rem;line-height:1;letter-spacing:.02em;display:inline-block;text-align:center;color:var(--secondary);text-shadow:var(--glow-text);font-variant-numeric:tabular-nums}
+    .hud.dense .ibtn{width:34px;height:36px}
+    .hud.dense .ibtn.sc{width:42px}
+    .dash-strip{width:100%;height:112px;object-fit:cover;border-radius:var(--rounded-lg);border:1px solid var(--outline-variant);margin-bottom:var(--space-md)}
+    .hud .timer.low{color:var(--primary)} .hud .timer.paused{opacity:.45}
+    .ibtn{width:42px;height:42px;border-radius:10px;border:1px solid var(--outline-variant);background:var(--surface-container);color:var(--on-surface);font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0}
+    .ibtn:hover:not(:disabled){border-color:var(--on-surface)}
+    .ibtn.on{border-color:var(--secondary);color:var(--secondary)}
+    .ibtn:disabled{opacity:.35;cursor:not-allowed}
+    .ibtn.sc{width:54px;height:46px;flex-direction:column;gap:2px;padding:0}
+    .ibtn.sc svg{width:18px;height:18px}
+    .ibtn.sc span{font-family:var(--mono);font-size:.52rem;letter-spacing:.04em;line-height:1;text-transform:uppercase}
+    @media(max-width:420px){.ibtn.sc{width:46px;height:42px}}
+
+    .ibtn svg{display:block}
+    @media(max-width:420px){.ibtn{width:38px;height:38px}.hud-in{gap:6px}.hud .timer{font-size:1.8rem}.hud.dense .timer{font-size:1.55rem}.hud.dense .hud-in{gap:4px}.hud{padding-left:10px;padding-right:10px}.hud .name{display:none}}
+    .sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
+    .sheet.open{display:flex}
+    .sheet .in{background:var(--surface-container);width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 18px 28px;border:1px solid var(--outline-variant);display:grid;gap:var(--space-md)}
+    #scan .in video{width:100%;border-radius:12px;background:#000;max-height:46vh;object-fit:cover}
+  </style>
+</head>
+<body>
+  <div id="hudroot"></div>
+  <div class="app-shell">
+    <!-- Persistent Top Bar -->
+    <header class="top-bar" style="display:none" aria-hidden="true">
+      <div class="brand-cluster">
+        <span class="brand-mark" aria-hidden="true">
+          <i data-lucide="key-round" width="20" height="20"></i>
+        </span>
+        <div>
+          <p class="kicker">Sistema Híbrido Print &amp; Play</p>
+          <div class="brand-sub">Total Nova · Consola de Juegos · v3.0</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <span id="audio-status-badge" class="badge">
+          <i data-lucide="volume-x" width="14" height="14" aria-hidden="true"></i>
+          Audio: En espera
+        </span>
+        <button type="button" id="btn-toggle-mute" class="btn btn-compact" onclick="toggleAudioMute()">
+          <i data-lucide="volume-2" width="16" height="16" aria-hidden="true"></i>
+          <span id="mute-label">Activar Audio</span>
+        </button>
+        <button type="button" id="btn-nav-cases" class="btn btn-compact is-hidden" onclick="irALaListaDeCasos()">
+          <i data-lucide="layout-grid" width="16" height="16" aria-hidden="true"></i>
+          <span>Casos</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: WELCOME & INSTRUCTIONS -->
+    <main id="view-welcome" class="view-section">
+      <section class="hero-split">
+        <article class="neon-panel">
+          <div class="hero-copy">
+            <div style="display: grid; gap: var(--space-sm);">
+              <span class="badge is-pink" style="width: fit-content;">Modo Dual · Papel + Consola Web</span>
+              <h1 class="display-title">Trilogía Escape Room</h1>
+              <p class="lede">
+                Conecta tus mazos impresos <strong>Print &amp; Play</strong> con un motor digital de validación,
+                síntesis de pistas sonoras y cronómetro táctico en tiempo real. Toda la lógica de verificación y
+                atmósfera ocurre aquí sin arruinar la experiencia presencial en la mesa.
+              </p>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" onclick="startExperience()">
+                <i data-lucide="power" width="18" height="18" aria-hidden="true"></i>
+                Iniciar Experiencia
+              </button>
+              <span class="mono-label">Habilita síntesis Web Audio API y carga la trilogía</span>
+            </div>
+          </div>
+        </article>
+
+        <aside class="neon-panel is-cyan">
+          <div>
+            <p class="kicker">Protocolo de Juego</p>
+            <h2 class="card-title" style="margin-top: var(--space-xs);">Cómo funciona el Modo Dual</h2>
+          </div>
+          <ul class="dual-specs">
+            <li>
+              <i data-lucide="layers" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>1. Cartas físicas en mesa:</strong> Repartan el mazo impreso en PDF y busquen números ocultos, diagramas y códigos parciales.</span>
+            </li>
+            <li>
+              <i data-lucide="calculator" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>2. Combinación A + B:</strong> Crucen dos cartas compatibles e ingresen el resultado de la fórmula en esta consola para validar su teoría.</span>
+            </li>
+            <li>
+              <i data-lucide="radio" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>3. Pista Sonora (Carta 04):</strong> Decodifiquen señales acústicas generadas en vivo mediante Web Audio API.</span>
+            </li>
+            <li>
+              <i data-lucide="shield-alert" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>4. Penalizaciones:</strong> Cada código errado descuenta <strong>02:00 minutos</strong> del cronómetro principal.</span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+
+      <section style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-sm);">
+          <div>
+            <p class="kicker">Equipo de Investigación</p>
+            <h2 class="section-title">Roles Sugeridos en la Mesa</h2>
+          </div>
+          <span class="mono-label">1 a 4 jugadores · Cooperativo en tiempo real</span>
+        </div>
+
+        <div class="roles-grid">
+          <div class="role-card is-operator">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="terminal" width="18" height="18"></i></span>
+              <span class="badge is-pink">Consola</span>
+            </div>
+            <h3 class="card-title">Operador Digital</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Controla esta interfaz web, supervisa el cronómetro, ejecuta la pista de audio y valida las combinaciones aprobadas por el grupo.
+            </p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="scan-search" width="18" height="18"></i></span>
+              <span class="badge is-cyan">Campo</span>
+            </div>
+            <h3 class="card-title">Investigador</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Inspecciona las cartas físicas impresas, detecta detalles gráficos camuflados, símbolos y conexiones entre escenas.
+            </p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="cpu" width="18" height="18"></i></span>
+              <span class="badge is-cyan">Lógica</span>
+            </div>
+            <h3 class="card-title">Analista</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Resuelve fórmulas numéricas, verifica secuencias temporales o sonoras y evita ingresos precipitados con penalización.
+            </p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-header">
+              <span class="role-icon" aria-hidden="true"><i data-lucide="notebook-pen" width="18" height="18"></i></span>
+              <span class="badge is-amber">Registro</span>
+            </div>
+            <h3 class="card-title">Detective de Bitácora</h3>
+            <p class="lede" style="font-size: 0.9rem;">
+              Lleva apuntes de códigos parciales, organiza cartas ya descartadas y registra pistas clave en la bitácora del caso.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: CASE SELECTION MENU -->
+    <section id="view-cases" class="view-section is-hidden">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md);">
+        <div>
+          <p class="kicker">Trilogía Escape Room</p>
+          <h1 class="display-title" id="intro-title">Cómo comenzar</h1>
+          <p class="lede" style="margin-top: var(--space-xs);">Repasen cómo se juega y pulsen «Comenzar el juego».</p>
+        </div>
+        
+      </div>
+
+      <img id="intro-hero" class="intro-hero" alt="" style="display:none">
+
+      <article class="neon-panel is-amber" id="key-panel">
+        <div class="module-header">
+          <div><p class="kicker">Clave de compra</p><h2 class="card-title">Desbloquear un juego</h2></div>
+          <span id="key-badge" class="badge is-amber">Bloqueado</span>
+        </div>
+        <p class="lede" style="font-size:.92rem;">Escanea el QR de la portada de tu juego e ingresa la clave que llegó a tu correo de compra. Cada clave abre solo su juego.</p>
+        <form class="formula-row" onsubmit="return submitKey(event)" autocomplete="off">
+          <div class="field-group">
+            <label for="input-key" class="field-label">Clave</label>
+            <input id="input-key" class="field-input is-mono" type="text" placeholder="TU CLAVE" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-primary"><i data-lucide="key-round" width="18" height="18" aria-hidden="true"></i> Desbloquear</button>
+        </form>
+        <div id="key-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+        <p id="txt-prueba" class="mono-label" style="margin:0">Prototipo · claves de prueba: MEDIANOCHE (misterio para parejas y amigos) y TRILOGIA (escape rooms)</p>
+      </article>
+
+      <div id="cases-grid" class="cases-grid"></div>
+
+      <!-- Case Briefing & Instruction Acknowledgement Panel -->
+      <article id="case-briefing-panel" class="neon-panel briefing-panel is-hidden" aria-live="polite">
+        <div class="briefing-grid">
+          <div style="display: grid; gap: var(--space-sm);">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+              <span id="briefing-genre-badge" class="badge is-pink">Género</span>
+              <span id="briefing-duration-badge" class="badge is-cyan">00 min</span>
+            </div>
+            <h2 id="briefing-title" class="section-title">Título del Caso</h2>
+
+                        <ul class="ack-list">
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>Pongan las cartas impresas del juego sobre la mesa y este teléfono en el centro.</span>
+              </li>
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span id="ack-timer">Pulsen COMENZAR EL JUEGO: se activan el cronómetro y el sonido.</span>
+              </li>
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>Son 5 pasos: calibrar el mazo con la regla del libro, resolver con el libro y las cartas, escuchar la Carta 04 y abrir la cerradura final (Carta 05).</span>
+              </li>
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>Cada error resta <strong>02:00</strong>; cada pista o ayuda, también <strong>02:00</strong>. Tres errores seguidos bloquean el panel 60 segundos. Si se agotan las pistas de un paso y siguen fallando, la respuesta se libera tras una espera (Novato 02:00, Inspector 04:00).</span>
+              </li>
+              <li class="ack-item">
+                <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+                <span>Si compiten varios jugadores o grupos, <strong>gana quien complete el caso en menos tiempo</strong>: el cronómetro ya incluye lo que restan los errores y las ayudas.</span>
+              </li>
+            </ul>
+            <div style="display:grid;gap:var(--space-xs);">
+              <span class="mono-label">Perfil de juego</span>
+              <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+                <button type="button" id="prof-novato" class="btn btn-compact btn-primary" onclick="setProfile('novato')">Novato</button>
+                <button type="button" id="prof-inspector" class="btn btn-compact" onclick="setProfile('inspector')">Inspector</button>
+                <button type="button" id="prof-duelo" class="btn btn-compact" onclick="setProfile('duelo')">Duelo</button>
+              </div>
+              <p id="prof-note" class="mono-label" style="margin:0;text-transform:none"></p>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-md); justify-items: stretch;">
+            <div class="stat-box" style="padding: var(--space-md); border: 1px solid var(--outline-variant);">
+              <span class="mono-label">Estado del Expediente</span>
+              <span id="briefing-status-text" class="stat-value" style="color: var(--secondary);">Listo para iniciar</span>
+              <span id="briefing-hint-note" style="font-size: 0.85rem; color: var(--on-surface-variant);">
+                Al confirmar, el cronómetro comenzará su cuenta regresiva de inmediato.
+              </span>
+            </div>
+
+            <button type="button" id="btn-launch-case" class="btn btn-primary" onclick="acknowledgeAndLaunchCase()">
+              <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+              COMENZAR EL JUEGO
+            </button>
+
+
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE GAME DASHBOARD -->
+    <section id="view-dashboard" class="view-section is-hidden">
+      <img id="dash-strip" class="dash-strip" alt="" style="display:none">
+      <!-- Prominent Digital Countdown Timer HUD -->
+      <div id="hud-timer-bar" class="hud-timer-bar" role="region" aria-label="Cronómetro de Misión">
+        <div style="display: grid; gap: var(--space-xs);">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs);">
+            <span id="dash-case-badge" class="badge is-pink">Caso 01</span>
+            <span id="dash-genre-badge" class="badge is-cyan">Sci-Fi</span>
+          </div>
+          <h1 id="dash-case-title" class="card-title">Escape de la Estación Orbital</h1>
+          <div class="hud-metrics">
+            <span class="mono-label">Penalizaciones: <strong id="hud-penalties" style="color: var(--primary);">0</strong></span>
+            <span class="mono-label">·</span>
+            <span class="mono-label">Ayudas usadas: <strong id="hud-hints-used" style="color: var(--tertiary);">0</strong></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Timeout recovery banner -->
+      <div id="timeout-banner" class="feedback-box is-error is-hidden" role="alert">
+        <i data-lucide="alert-triangle" width="20" height="20" aria-hidden="true" style="flex-shrink: 0; color: var(--error);"></i>
+        <div style="display: grid; gap: var(--space-sm); width: 100%;">
+          <div id="timeout-text"></div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" id="btn-overtime" class="btn btn-secondary btn-compact" onclick="grantOvertime()">
+              <i data-lucide="plus-circle" width="16" height="16" aria-hidden="true"></i>
+              Añadir Prórroga (+05:00)
+            </button>
+            <button type="button" class="btn btn-compact btn-warning" onclick="catRetry()">
+              Reintentar el caso
+            </button>
+            <button type="button" class="btn btn-compact" onclick="irALaListaDeCasos()">
+              Cambiar de Caso
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Asymmetric 2-Column Dashboard -->
+      <div class="dashboard-grid">
+        <!-- Left Main Column: pasos del caso -->
+        <div id="steps-stack" class="modules-stack"></div>
+
+        <!-- Right Sidebar Column: Status, Progressive Hints & Detective Log -->
+        <aside class="sidebar-stack">
+          <div class="neon-panel is-neutral">
+            <div class="module-header">
+              <div>
+                <p class="kicker">Estado Táctico</p>
+                <h2 class="card-title">Progreso del Caso</h2>
+              </div>
+            </div>
+
+            <ul id="progress-list" class="progress-steps"></ul>
+          </div>
+
+          <div class="neon-panel is-amber">
+            <div class="module-header">
+              <div>
+                <p class="kicker">Opcionales</p>
+                <h2 class="card-title">Retos para ganar tiempo</h2>
+              </div>
+              <span class="badge is-amber">+02:00 / −01:00</span>
+            </div>
+            <p class="mono-label" style="margin:0;text-transform:none">Se resuelven con los datos del dossier del caso (en el libro). Un solo intento por reto: acierto suma 02:00 y da un dato de la misión; fallo resta 01:00.</p>
+
+            <div id="retos-container" class="hints-list"></div>
+          </div>
+
+          <div class="neon-panel is-neutral">
+            <div class="module-header">
+              <div>
+                <p class="kicker">Detective de Bitácora</p>
+                <h2 class="card-title">Registro de Campo</h2>
+              </div>
+            </div>
+
+            <div class="formula-row">
+              <div class="field-group">
+                <label for="input-note" class="field-label">Anotación rápida</label>
+                <input
+                  type="text"
+                  id="input-note"
+                  class="field-input"
+                  placeholder="Ej: Carta 12 apunta al módulo sur…"
+                  onkeydown="handleNoteKeydown(event)"
+                >
+              </div>
+              <button type="button" class="btn btn-compact btn-secondary" onclick="addDetectiveNote()">
+                <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+                Anotar
+              </button>
+            </div>
+
+            <ul id="log-feed" class="log-feed" aria-live="polite"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: VICTORY SCREEN -->
+    <section id="view-victory" class="view-section is-hidden">
+      <article class="neon-panel is-cyan">
+        <div class="victory-hero">
+          <div style="display: grid; gap: var(--space-md);">
+            <span class="badge is-cyan" style="width: fit-content;">Misión Resuelta · Cronómetro Detenido</span>
+            <h1 id="victory-title" class="display-title">¡Escape Completado!</h1>
+            <p id="victory-summary" class="lede"></p>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-md);">
+              <button type="button" class="btn btn-primary" onclick="irALaListaDeCasos()">
+                <i data-lucide="layout-grid" width="18" height="18" aria-hidden="true"></i>
+                Volver al Menú de Casos
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="exportMissionReport()">
+                <i data-lucide="download" width="18" height="18" aria-hidden="true"></i>
+                Descargar Bitácora (.txt)
+              </button>
+            </div>
+          </div>
+
+          <div class="rank-tile">
+            <span class="mono-label">Calificación del Equipo</span>
+            <div id="victory-rank" class="rank-letter">S</div>
+            <span id="victory-rank-caption" class="mono-label" style="color: var(--secondary);">Sincronización Impecable</span>
+          </div>
+        </div>
+
+        <div class="victory-stats-grid" style="padding-top: var(--space-md); border-top: 1px solid var(--outline-variant);">
+          <div class="stat-box">
+            <span class="mono-label">Tiempo Restante</span>
+            <span id="stat-remaining" class="stat-value" style="color: var(--secondary);">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="mono-label">Tiempo Empleado</span>
+            <span id="stat-elapsed" class="stat-value">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="mono-label">Penalizaciones</span>
+            <span id="stat-penalties" class="stat-value" style="color: var(--primary);">0 (−00:00)</span>
+          </div>
+          <div class="stat-box">
+            <span class="mono-label">Ayudas Usadas</span>
+            <span id="stat-hints" class="stat-value" style="color: var(--tertiary);">0</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer-note">
+      <span>Trilogía Escape Room · Consola Print &amp; Play con Web Audio API</span>
+      <span id="txt-insp">Inspirado en mecánicas de juegos de mesa híbridos con app complementaria (Unlock!, Crónicas del Crimen, Detective).</span>
+    </footer>
+  </div>
+
+  <div id="scan" class="sheet" onclick="if(event.target===this)Scan.close()">
+    <div class="in">
+      <h2 class="card-title">Escanear un código</h2>
+      <video id="scanv" playsinline muted></video>
+      <div class="mono-label" id="scanmsg" style="text-transform:none;letter-spacing:.02em">Apunten la cámara al código QR del libro.</div>
+      <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap">
+        <label class="btn btn-secondary" style="cursor:pointer">📷 Tomar foto del código<input id="scanfile" type="file" accept="image/*" capture="environment" hidden></label>
+        <button type="button" class="btn" onclick="Scan.close()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reset-sheet" class="sheet" onclick="if(event.target===this)resetSheet(false)">
+    <div class="in">
+      <h2 class="card-title">¿Reiniciar este caso?</h2>
+      <p class="lede" style="font-size:.92rem">Se borran el tiempo, las pistas y el progreso, y el cronómetro vuelve a empezar.</p>
+      <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap"><button type="button" class="btn" onclick="resetSheet(false)">Cancelar</button><button type="button" class="btn btn-warning" onclick="catResetOk()">Sí, reiniciar</button></div>
+    </div>
+  </div>
+
+  <div id="cat-sheet" class="sheet" onclick="if(event.target===this)catSheet(false)">
+    <div class="in">
+      <h2 class="card-title">Ajustes de la mesa</h2>
+      <div><p class="kicker">Sonido</p><button type="button" class="btn" onclick="toggleAudioMute()">Activar o silenciar el sonido</button></div>
+      <div><p class="kicker">Cronómetro</p><p class="lede" style="font-size:.9rem">Cada error resta 02:00 y cada pista o ayuda también. Retos opcionales: +02:00 si aciertan, −01:00 si fallan. Perfil Novato: prórroga de +05:00 al acabarse el tiempo. Perfil Inspector: al llegar a 00:00 el caso termina.</p></div>
+      <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap"><button type="button" class="btn btn-primary" onclick="catSheet(false)">Cerrar</button><button type="button" class="btn btn-warning" onclick="catReset()">Reiniciar caso</button></div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script src="config.js"></script>
+  <script>
+    // =========================================================================
+    // DATA: Escape Room Trilogy Cases (all strings in backticks for safety)
+    // =========================================================================
+    const CASES = {
+      orbital: {
+        id: `orbital`,
+        numberLabel: `Caso 01`,
+        title: `Escape de la Estación Orbital`,
+        genre: `Sci-Fi`,
+        durationMinutes: 35,
+        clue: { kind: `tonos`, data: [392, 784, 196] },
+        steps: [
+          { kicker: `Paso 1 · Calibrar el mazo`, title: `Calibrar el mazo`,
+            text: `Conviertan el valor impreso de las cartas con la regla de conversión del Caso 1 (primera página del caso, en el libro). Escriban el valor ya convertido de la Carta 02 y de la Carta 03.`,
+            fields: [{ label: `Carta 02 convertida`, ph: `Número` }, { label: `Carta 03 convertida`, ph: `Número` }],
+            answers: [`24`, `12`],
+            hints: [
+              `El valor impreso está en la esquina de cada carta, y la regla de conversión, en la primera página del Caso 1 del libro.`,
+              `La regla se aplica a cada carta por separado: primero se multiplica y después se resta.`
+            ] },
+          { kicker: `Paso 2 · Libro, mapa y Cartas 02 y 03`, title: `Sincronizar el reactor`,
+            text: `Usen el manual de a bordo (libro, paso 2), el mapa de la estación y los valores convertidos de la Carta 02 y de la Carta 03. Escriban el número de sincronización.`,
+            fields: [{ label: `Número de sincronización`, ph: `Número` }],
+            answers: [`108`],
+            hints: [
+              `El manual pide una suma, multiplicada por el número de módulos averiados. El mapa de la estación indica con un color cuáles lo están.`,
+              `Cuenten solo los módulos en rojo: los de color ámbar están en alerta, pero no averiados.`
+            ] },
+          { kicker: `Paso 3 · Carta 04`, title: `Descifrar la señal`, audio: true,
+            text: `Reproduzcan la señal. La Carta 04 trae dos tablas: elijan la que corresponde al número del paso 2 (par o impar) y descifren el código de tres dígitos.`,
+            fields: [{ label: `Código de la señal`, ph: `3 dígitos` }],
+            answers: [`592`],
+            transcript: `Suenan tres tonos: primero uno medio, luego uno agudo y al final uno grave.`,
+            hints: [
+              `Son tres tonos. La Carta 04 tiene una tabla A y una tabla B: la paridad del número del paso 2 decide cuál usar.`,
+              `Miren la última cifra del número del paso 2 y decidan si es par o impar. El orden de los tonos es el orden de los dígitos.`
+            ] },
+          { kicker: `Paso 4 · Libro`, title: `Reconstruir el fallo`,
+            text: `Con el panel de ARIA, el diario de la doctora y el mapa (libro), deduzcan el orden en que cayeron los cuatro módulos, del primero al último. Escriban sus letras (R reactor · S soporte vital · C comunicaciones · L laboratorio).`,
+            fields: [{ label: `Orden de fallo`, ph: `4 letras` }],
+            answers: [`SRLC`],
+            hints: [
+              `Cada pista describe un módulo por lo que hace: la leyenda del mapa dice cuál es cuál. Los sensores y el diario de la doctora son fiables; los mensajes sin verificar de la tripulación, no.`,
+              `Armen una tabla de cuatro posiciones y descarten qué módulo puede ocupar cada lugar. Hay pistas del tipo «antes de», una de «exactamente un módulo entre» y una de «ni primero ni último».`
+            ] },
+          { kicker: `Paso 5 · Carta 05`, title: `Abrir la cápsula`,
+            text: `Carta 05: escriban las letras del paso 4 seguidas del valor convertido de la Carta 05, sin espacios.`,
+            fields: [{ label: `Código de la cápsula`, ph: `Letras y número` }],
+            answers: [`SRLC36`],
+            hints: [
+              `La Carta 05 pide juntar dos cosas: lo que descubrieron en el paso 4 y un valor convertido.`,
+              `Conviertan el valor impreso de la Carta 05 con la misma regla del paso 1.`
+            ] }
+        ],
+        retos: [
+          { id: `o1`, q: `Dossier de la estación (libro): la reserva de oxígeno alimenta a 4 personas durante 120 minutos. Pasaron 30 minutos con las 4 a bordo y luego 2 salieron en la cápsula. ¿Cuántos minutos de oxígeno les quedan a las 2 que se quedan?`, a: [`180`, `180 minutos`],
+            reward: `Dato de la misión: con 180 minutos de aire hay margen, pero la cápsula tarda 15 minutos en despegar después de introducir el código.` },
+          { id: `o2`, q: `Panel de ARIA y baterías de respaldo (libro): la primera caída fue a las 02:14 y entre una caída y la siguiente pasaron siempre 9 minutos. Cada módulo se apaga del todo cuando se acaba su batería, contada desde su caída. Con el orden que dedujeron en el paso 4, ¿a qué hora se apagó por completo el último módulo? Cuatro números, sin dos puntos.`, a: [`0326`, `326`],
+            reward: `Dato de la misión: comunicaciones fue el último módulo en apagarse; nadie pudo pedir ayuda desde la estación.` }
+        ]
+      },
+      noir: {
+        id: `noir`,
+        numberLabel: `Caso 02`,
+        title: `El Archivo Confidencial`,
+        genre: `Noir`,
+        durationMinutes: 40,
+        clue: { kind: `rafagas`, data: [1, 9, 2, 8] },
+        steps: [
+          { kicker: `Paso 1 · Calibrar el mazo`, title: `Calibrar el mazo`,
+            text: `Conviertan el valor impreso de las cartas con la regla de conversión del Caso 2 (primera página del caso, en el libro). Escriban el valor ya convertido de la Carta 02 y de la Carta 03.`,
+            fields: [{ label: `Carta 02 convertida`, ph: `Número` }, { label: `Carta 03 convertida`, ph: `Número` }],
+            answers: [`32`, `14`],
+            hints: [
+              `El valor impreso está en la esquina de cada carta, y la regla de conversión, en la primera página del Caso 2 del libro.`,
+              `La regla se aplica a cada carta por separado: primero se multiplica y después se resta.`
+            ] },
+          { kicker: `Paso 2 · Libro y Cartas 02 y 03`, title: `Abrir el cajón`,
+            text: `Usen la nota del cajón (libro, paso 2; ojo con la que está tachada) y los valores convertidos de la Carta 02 y de la Carta 03. Escriban el número que abre el cajón.`,
+            fields: [{ label: `Número del cajón`, ph: `Número` }],
+            answers: [`82`],
+            hints: [
+              `La nota vigente es la que no está tachada. Habla de un «objeto» y de un «documento»: asócienlos con las cartas 02 y 03.`,
+              `El triple se aplica a una sola de las dos cartas; el valor de la otra se resta.`
+            ] },
+          { kicker: `Paso 3 · Carta 04`, title: `Escuchar la cinta`, audio: true,
+            text: `Reproduzcan la cinta. La Carta 04 trae dos reglas: elijan la que corresponde al número del cajón (par o impar) y escriban el número de cuatro dígitos.`,
+            fields: [{ label: `Número de la cinta`, ph: `4 dígitos` }],
+            answers: [`1928`],
+            transcript: `La cinta tiene cuatro ráfagas de golpes: de 1, 9, 2 y 8 golpes.`,
+            hints: [
+              `Separen las ráfagas por los silencios largos. Después vean si el número del cajón es par o impar: eso dice qué regla de la Carta 04 aplicar.`,
+              `Son cuatro ráfagas y la primera tiene un solo golpe.`
+            ] },
+          { kicker: `Paso 4 · Libro`, title: `Señalar al culpable`,
+            text: `Con los documentos del caso y la fotografía del reloj del archivo (libro), deduzcan quién forzó el cajón del archivero. Escriban su apellido.`,
+            fields: [{ label: `Apellido del culpable`, ph: `Apellido` }],
+            answers: [`HALE`],
+            hints: [
+              `La fotografía del reloj dice a qué hora se forzó el cajón. Primero, quién podía estar dentro del edificio a esa hora: crucen el registro del portero con las coartadas. Después, de los que quedan, miren quién tiene motivo y quién tiene acceso a la tinta violeta.`,
+              `Montalvo tiene un recibo y un camarero que lo ubican en otro lugar, y Lorca estaba en su imprenta. Entre los que sí estaban dentro, uno había pagado su deuda y no tenía acceso a la tinta.`
+            ] },
+          { kicker: `Paso 5 · Carta 05`, title: `Abrir la caja fuerte`,
+            text: `Carta 05: escriban las tres primeras letras del apellido seguidas del valor convertido de la Carta 05, sin espacios.`,
+            fields: [{ label: `Clave de la caja fuerte`, ph: `Letras y número` }],
+            answers: [`HAL50`],
+            hints: [
+              `La Carta 05 pide dos cosas: una parte del apellido del paso 4 y un valor convertido.`,
+              `Conviertan el valor impreso de la Carta 05 con la misma regla del paso 1.`
+            ] }
+        ],
+        retos: [
+          { id: `n1`, q: `Libro de cuentas (libro): Ibarra debía $40.000, abonó $12.000 el 1 de marzo y pagó el resto el 12 de marzo. ¿Cuánto pagó el 12 de marzo? Solo el número.`, a: [`28000`, `28.000`],
+            reward: `Dato de la misión: el 12 de marzo la deuda de Ibarra quedó saldada, dos semanas antes del robo.` },
+          { id: `n2`, q: `Registro del portero (libro): el archivo estuvo vacío desde que Cortés salió hasta que volvió. ¿Quién entró al edificio durante ese tiempo? Una palabra.`, a: [`imprentero`, `el imprentero`, `lorca`],
+            reward: `Dato de la misión: el imprentero estuvo en el edificio esa tarde; conviene recordar qué tinta vende y dónde estaba antes.` }
+        ]
+      },
+      ritual: {
+        id: `ritual`,
+        numberLabel: `Caso 03`,
+        title: `La Noche del Ritual`,
+        genre: `Terror Gótico`,
+        durationMinutes: 45,
+        clue: { kind: `campanas`, data: [329.63, 523.25, 392, 196, 261.63] },
+        steps: [
+          { kicker: `Paso 1 · Calibrar el mazo`, title: `Calibrar el mazo`,
+            text: `Conviertan el valor impreso de las cartas con la regla de conversión del Caso 3 (primera página del caso, en el libro). Escriban el valor ya convertido de la Carta 02 y de la Carta 03.`,
+            fields: [{ label: `Carta 02 convertida`, ph: `Número` }, { label: `Carta 03 convertida`, ph: `Número` }],
+            answers: [`14`, `11`],
+            hints: [
+              `El valor impreso está en la esquina de cada carta, y la regla de conversión, en la primera página del Caso 3 del libro.`,
+              `La regla se aplica a cada carta por separado; esta vez hay una división.`
+            ] },
+          { kicker: `Paso 2 · Libro, plano y Cartas 02 y 03`, title: `Invocar la resonancia`,
+            text: `Usen la inscripción del candelabro (libro, paso 2), el plano del altar y los valores convertidos de la Carta 02 y de la Carta 03. Escriban el número de resonancia.`,
+            fields: [{ label: `Número de resonancia`, ph: `Número` }],
+            answers: [`70`],
+            hints: [
+              `La inscripción nombra un «cáliz» y un «códice» (cartas 02 y 03) y pide restar las velas apagadas: cuéntenlas en el plano del altar.`,
+              `Primero se suma, luego se multiplica por tres y recién al final se resta.`
+            ] },
+          { kicker: `Paso 3 · Carta 04`, title: `Descifrar las campanas`, audio: true,
+            text: `Reproduzcan las campanadas. La Carta 04 trae dos escalas: elijan la que corresponde al número del paso 2 (par o impar) y escriban la palabra.`,
+            fields: [{ label: `Palabra de las campanas`, ph: `5 letras` }],
+            answers: [`UMBRA`],
+            transcript: `Suenan cinco campanadas de distinta altura. Ordenadas de la más grave (1.ª) a la más aguda (5.ª), aparecen así: 3.ª, 5.ª, 4.ª, 1.ª, 2.ª.`,
+            hints: [
+              `Los cinco tañidos son de distinta altura. La Carta 04 tiene una escala A y una escala B: la paridad del número del paso 2 decide cuál usar.`,
+              `Ubiquen cada tañido en la escala, de grave a aguda, y lean las letras en el orden en que suenan.`
+            ] },
+          { kicker: `Paso 4 · Libro`, title: `Ordenar el rito`,
+            text: `Con los versos del códice (libro), deduzcan el orden en que deben arder los cuatro elementos (L luz · S sombra · F fuego · C ceniza). Escriban las cuatro letras en orden.`,
+            fields: [{ label: `Orden del rito`, ph: `4 letras` }],
+            answers: [`FCLS`],
+            hints: [
+              `Cada verso impone una condición sobre la posición de un elemento. Conviene empezar por la ceniza.`,
+              `La ceniza no puede ser primera ni última, y el fuego arde antes que ella: solo quedan dos lugares posibles para la ceniza. Prueben los dos con los demás versos.`
+            ] },
+          { kicker: `Paso 5 · Carta 05`, title: `Sellar la cripta`,
+            text: `Carta 05: escriban las cuatro letras del paso 4 seguidas del valor convertido de la Carta 05, sin espacios.`,
+            fields: [{ label: `Sello de la cripta`, ph: `Letras y número` }],
+            answers: [`FCLS17`],
+            hints: [
+              `La Carta 05 pide el orden del rito (paso 4) y un valor convertido.`,
+              `Conviertan el valor impreso de la Carta 05 con la misma regla del paso 1.`
+            ] }
+        ],
+        retos: [
+          { id: `r1`, q: `Regla del rito (libro): cada vela arde 15 minutos y se enciende cuando termina la anterior, en el orden del rito que dedujeron en el paso 4. Si la primera se enciende a las 23:10, ¿a qué hora se apaga la vela de la Sombra? Cuatro números, sin dos puntos.`, a: [`0010`, `010`],
+            reward: `Dato de la misión: la vela de la Sombra es la última en apagarse, a las 00:10; el sello debe cerrarse antes.` },
+          { id: `r2`, q: `Libro de lunas (libro): el cirio negro solo se enciende con luna nueva. La última luna nueva fue el 3 de octubre y el ciclo lunar dura 29 días. ¿Cuándo es la siguiente? Escriban día y mes.`, a: [`1 de noviembre`, `1 noviembre`, `1/11`, `01/11`, `1-11`, `01-11`],
+            reward: `Dato de la misión: hasta el 1 de noviembre el cirio negro permanece apagado.` }
+        ]
+      }
+    };
+
+    const PENALTY_SECONDS = 120;
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      screen: `welcome`, // welcome | cases | dashboard | victory
+      audioEnabled: false,
+      isMuted: false,
+      selectedCaseId: `orbital`,
+      activeCaseId: null,
+      remainingSeconds: 0,
+      totalSeconds: 0,
+      timerRunning: false,
+      timerPaused: false,
+      profile: `novato`,
+      duel: false,
+      duelActive: false,
+      duelLost: false,
+      rivalWon: false,
+      stepIdx: 0,
+      answers: [],
+      failStreak: 0,
+      lockUntil: 0,
+      transcriptSteps: [],
+      retos: {},
+      defeated: false,
+      timeoutHandled: false,
+      releaseStep: -1,
+      releaseLeft: 0,
+      releasedSteps: [],
+      finalSolved: false,
+      penaltiesCount: 0,
+      overtimeAddedSeconds: 0,
+      audioPlayCount: 0,
+      unlockedHints: [],
+      logs: [],
+      completedCases: {}
+    };
+
+    let timerIntervalId = null;
+    let audioCtx = null;
+    let cluePlaybackNodes = [];
+    let cluePlaybackTimerIds = [];
+    let isCluePlaying = false;
+    let waveformRafId = null;
+    let analyserNode = null;
+
+    // =========================================================================
+    // ALMACENAMIENTO: usa notebookAppApi si existe; si no, localStorage
+    // =========================================================================
+    (function () {
+      if (window.notebookAppApi) return;
+      const LSK = `tn_catalogo_v1`;
+      window.notebookAppApi = {
+        async setAppState(v) { try { localStorage.setItem(LSK, JSON.stringify(v)); } catch (e) {} },
+        async getAppState() { try { return JSON.parse(localStorage.getItem(LSK)); } catch (e) { return null; } },
+        triggerFileDownload(o) {
+          const a = document.createElement(`a`);
+          a.href = URL.createObjectURL(new Blob([o.content], { type: o.contentType || `text/plain` }));
+          a.download = o.filename || `archivo.txt`;
+          document.body.appendChild(a); a.click(); a.remove();
+        },
+        notifyAppReady() {}
+      };
+    })();
+
+    // =========================================================================
+    // CLAVES DE COMPRA (compartidas con la consola del misterio: mismo localStorage)
+    // Prototipo: la clave se guarda como hash en el navegador. La validación real irá en el servidor.
+    // =========================================================================
+    const SHARED_LS = `mm_consola_v1`;
+    function h53(str, seed = 7) {
+      let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+      for (let i = 0, ch; i < str.length; i++) {
+        ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+    const normKey = (t) => (t || ``).toString().normalize(`NFD`).replace(/[\u0300-\u036f]/g, ``).replace(/[^a-zA-Z0-9]/g, ``).toUpperCase();
+    const KEY_MAP = {};
+    if (window.MODO_PRUEBA) {
+      KEY_MAP[h53(`MEDIANOCHE`)] = `mm1`;
+      KEY_MAP[h53(`TRILOGIA`)] = `trilogia`;
+    }
+    function readShared() { try { return JSON.parse(localStorage.getItem(SHARED_LS)) || {}; } catch (e) { return {}; } }
+    function hasKey(id) { const r = readShared(); return Boolean(r.keys && r.keys[id]); }
+    function submitKey(ev) {
+      ev.preventDefault();
+      const input = document.getElementById(`input-key`);
+      const g = KEY_MAP[h53(normKey(input.value))];
+      if (g) {
+        const r = readShared(); r.keys = r.keys || {}; r.keys[g] = true;
+        try { localStorage.setItem(SHARED_LS, JSON.stringify(r)); } catch (e) {}
+        input.value = ``;
+        playSuccessChime();
+        if (g === `mm1`) { location.href = `index.html#/casos`; return false; }
+        setFeedback(`key-feedback`, `is-success`, `¡Trilogía desbloqueada! Elige un caso en la lista de abajo.`);
+        renderCasesGrid(); updateKeyBadge();
+        selectCase(appState.selectedCaseId || `orbital`);
+        setTimeout(irALaLista, 200);
+      } else {
+        playErrorBuzz();
+        setFeedback(`key-feedback`, `is-error`, `Esa clave no es válida. Revisa el correo de compra.`);
+        input.classList.add(`shake`); setTimeout(() => input.classList.remove(`shake`), 400);
+      }
+      return false;
+    }
+    function updateKeyBadge() {
+      const b = document.getElementById(`key-badge`);
+      if (!b) return;
+      const n = (hasKey(`mm1`) ? 1 : 0) + (hasKey(`trilogia`) ? 1 : 0);
+      b.className = n ? `badge is-cyan` : `badge is-amber`;
+      b.textContent = n ? `${n} de 2 desbloqueados` : `Bloqueado`;
+    }
+    function irALaLista() {
+      const gr = document.getElementById(`cases-grid`);
+      if (!gr) return;
+      const h = document.querySelector(`.hud`);
+      const y = gr.getBoundingClientRect().top + window.scrollY - (h ? h.offsetHeight : 0) - 12;
+      window.scrollTo({ top: Math.max(0, y), behavior: `smooth` });
+    }
+
+    function lockedNotice() {
+      setFeedback(`key-feedback`, `is-info`, `Este juego está bloqueado. Escribe su clave en este recuadro y toca «Desbloquear»: te llevará directo a sus casos.`);
+      const kp = document.getElementById(`key-panel`); if (kp) kp.scrollIntoView({ behavior: `smooth`, block: `start` });
+      const i = document.getElementById(`input-key`); if (i) i.focus({ preventScroll: true });
+    }
+
+    // =========================================================================
+    // STATE PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          const snapshot = {
+            screen: appState.screen,
+            isMuted: appState.isMuted,
+            selectedCaseId: appState.selectedCaseId,
+            activeCaseId: appState.activeCaseId,
+            remainingSeconds: appState.remainingSeconds,
+            totalSeconds: appState.totalSeconds,
+            timerPaused: appState.timerPaused,
+            profile: appState.profile,
+            duel: appState.duel,
+            duelActive: appState.duelActive,
+            duelLost: appState.duelLost,
+            rivalWon: appState.rivalWon,
+            stepIdx: appState.stepIdx,
+            answers: appState.answers,
+            lockUntil: appState.lockUntil,
+            transcriptSteps: appState.transcriptSteps,
+            retos: appState.retos,
+            defeated: appState.defeated,
+            timeoutHandled: appState.timeoutHandled,
+            releaseStep: appState.releaseStep,
+            releaseLeft: appState.releaseLeft,
+            releasedSteps: appState.releasedSteps,
+            finalSolved: appState.finalSolved,
+            penaltiesCount: appState.penaltiesCount,
+            overtimeAddedSeconds: appState.overtimeAddedSeconds,
+            audioPlayCount: appState.audioPlayCount,
+            unlockedHints: appState.unlockedHints,
+            logs: appState.logs.slice(0, 30),
+            completedCases: appState.completedCases
+          };
+          await window.notebookAppApi.setAppState(snapshot);
+        }
+      } catch (err) {
+        // Ignore persistence errors in standalone preview
+      }
+    }
+
+    async function hydrateState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedCaseId && CASES[saved.selectedCaseId]) {
+              appState.selectedCaseId = saved.selectedCaseId;
+            }
+            if (typeof saved.isMuted === `boolean`) appState.isMuted = saved.isMuted;
+            if (saved.profile === `inspector` || saved.profile === `novato`) appState.profile = saved.profile;
+            if (saved.completedCases && typeof saved.completedCases === `object`) {
+              appState.completedCases = saved.completedCases;
+            }
+            if (saved.activeCaseId && CASES[saved.activeCaseId] && Array.isArray(saved.answers)) {
+              appState.activeCaseId = saved.activeCaseId;
+              appState.remainingSeconds = Number.isFinite(saved.remainingSeconds) ? saved.remainingSeconds : CASES[saved.activeCaseId].durationMinutes * 60;
+              appState.totalSeconds = Number.isFinite(saved.totalSeconds) ? saved.totalSeconds : CASES[saved.activeCaseId].durationMinutes * 60;
+              appState.stepIdx = Number(saved.stepIdx) || 0;
+              appState.answers = saved.answers;
+              appState.lockUntil = Number(saved.lockUntil) || 0;
+              appState.transcriptSteps = Array.isArray(saved.transcriptSteps) ? saved.transcriptSteps : [];
+              appState.retos = (saved.retos && typeof saved.retos === `object`) ? saved.retos : {};
+              appState.defeated = Boolean(saved.defeated);
+              appState.duel = Boolean(saved.duel);
+              appState.duelActive = Boolean(saved.duelActive);
+              appState.duelLost = Boolean(saved.duelLost);
+              appState.rivalWon = Boolean(saved.rivalWon);
+              appState.timeoutHandled = Boolean(saved.timeoutHandled);
+              appState.releaseStep = Number.isFinite(saved.releaseStep) ? saved.releaseStep : -1;
+              appState.releaseLeft = Number(saved.releaseLeft) || 0;
+              appState.releasedSteps = Array.isArray(saved.releasedSteps) ? saved.releasedSteps : [];
+              appState.finalSolved = Boolean(saved.finalSolved);
+              appState.penaltiesCount = Number(saved.penaltiesCount) || 0;
+              appState.overtimeAddedSeconds = Number(saved.overtimeAddedSeconds) || 0;
+              appState.audioPlayCount = Number(saved.audioPlayCount) || 0;
+              appState.unlockedHints = Array.isArray(saved.unlockedHints) ? saved.unlockedHints : [];
+              appState.logs = Array.isArray(saved.logs) ? saved.logs : [];
+              appState.timerPaused = Boolean(saved.timerPaused);
+              if (appState.profile === `inspector` && appState.remainingSeconds <= 0 && !appState.finalSolved) { appState.defeated = true; appState.timeoutHandled = true; }
+
+              if (saved.screen === `dashboard` && !appState.finalSolved) {
+                appState.screen = `dashboard`;
+              } else if (saved.screen === `victory` && appState.finalSolved) {
+                appState.screen = `victory`;
+              } else if (saved.screen === `cases`) {
+                appState.screen = `cases`;
+              }
+            } else if (saved.screen === `cases`) {
+              appState.screen = `cases`;
+            }
+          }
+        }
+      } catch (err) {
+        // Fallback to clean initial state
+      }
+    }
+
+    // =========================================================================
+    // WEB AUDIO API ENGINE (Synthesized SFX & Case Audio Clues)
+    // =========================================================================
+    function ensureAudioContext() {
+      if (appState.isMuted) return null;
+      const AudioContextRef = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextRef) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextRef();
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 64;
+        analyserNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === `suspended`) {
+        audioCtx.resume();
+      }
+      appState.audioEnabled = true;
+      updateAudioStatusBadge();
+      return audioCtx;
+    }
+
+    function updateAudioStatusBadge() {
+      const badge = document.getElementById(`audio-status-badge`);
+      const muteLabel = document.getElementById(`mute-label`);
+      if (badge) {
+        if (appState.isMuted) {
+          badge.className = `badge is-amber`;
+          badge.innerHTML = `<i data-lucide="volume-x" width="14" height="14" aria-hidden="true"></i> Audio: Silenciado`;
+        } else if (appState.audioEnabled) {
+          badge.className = `badge is-cyan`;
+          badge.innerHTML = `<i data-lucide="volume-2" width="14" height="14" aria-hidden="true"></i> Audio: Activo`;
+        } else {
+          badge.className = `badge`;
+          badge.innerHTML = `<i data-lucide="volume-x" width="14" height="14" aria-hidden="true"></i> Audio: En espera`;
+        }
+      }
+      if (muteLabel) {
+        muteLabel.textContent = appState.isMuted ? `Reactivar Audio` : (appState.audioEnabled ? `Silenciar` : `Activar Audio`);
+      }
+      refreshIcons();
+      renderHud();
+    }
+
+    function toggleAudioMute() {
+      if (!appState.isMuted && Bgm.a && Bgm.a.paused && appState.screen === `dashboard` && !appState.timerPaused && !appState.finalSolved && !appState.defeated) {
+        ensureAudioContext();
+        Bgm.apply();
+        updateAudioStatusBadge();
+        return;
+      }
+      appState.isMuted = !appState.isMuted;
+      if (appState.isMuted) {
+        stopClueAudio();
+      } else {
+        ensureAudioContext();
+        playTone(660, 0.08, `sine`, 0.08);
+      }
+      Bgm.apply();
+      updateAudioStatusBadge();
+      persistState();
+    }
+
+    function playTone(freq, duration, type, gainLevel, startOffset) {
+      const ctx = ensureAudioContext();
+      if (!ctx || appState.isMuted) return;
+      const now = ctx.currentTime + (startOffset || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || `sine`;
+      osc.frequency.setValueAtTime(freq, now);
+
+      const peak = gainLevel || 0.1;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      if (analyserNode) {
+        gain.connect(analyserNode);
+      } else {
+        gain.connect(ctx.destination);
+      }
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+      return osc;
+    }
+
+    // Efectos propios en audio/fx-*.mp3 (generar_efectos.py); si el archivo falla, suena el tono sintetizado
+    function playFx(name, vol, fallback) {
+      if (appState.isMuted) return;
+      try {
+        const a = new Audio(`audio/fx-${name}.mp3`);
+        a.volume = vol;
+        a.addEventListener(`error`, fallback);
+        a.play().catch(fallback);
+      } catch (e) { fallback(); }
+    }
+
+    function playBootChime() {
+      playFx(`boot`, 0.6, () => {
+        playTone(392, 0.12, `triangle`, 0.09, 0);
+        playTone(523.25, 0.14, `triangle`, 0.09, 0.09);
+        playTone(783.99, 0.24, `sine`, 0.1, 0.18);
+      });
+    }
+
+    function playSuccessChime() {
+      playFx(`ok`, 0.7, () => {
+        playTone(523.25, 0.14, `sine`, 0.1, 0);
+        playTone(659.25, 0.14, `sine`, 0.1, 0.1);
+        playTone(1046.5, 0.3, `triangle`, 0.11, 0.2);
+      });
+    }
+
+    function playErrorBuzz() {
+      playFx(`bad`, 0.75, () => {
+        playTone(150, 0.16, `sawtooth`, 0.09, 0);
+        playTone(118, 0.24, `sawtooth`, 0.09, 0.14);
+      });
+    }
+
+    function playVictoryFanfare() {
+      playFx(`win`, 0.75, () => {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+        notes.forEach((n, idx) => {
+          playTone(n, idx === notes.length - 1 ? 0.55 : 0.18, `triangle`, 0.1, idx * 0.11);
+        });
+      });
+    }
+
+    function stopClueAudio() {
+      cluePlaybackTimerIds.forEach((id) => clearTimeout(id));
+      cluePlaybackTimerIds = [];
+      cluePlaybackNodes.forEach((node) => {
+        try { node.stop(); } catch (e) {}
+      });
+      cluePlaybackNodes = [];
+      isCluePlaying = false;
+      if (typeof Bgm !== `undefined`) Bgm.duck(false);
+      const label = document.getElementById(`play-clue-label`);
+      const btn = document.getElementById(`btn-play-clue`);
+      if (label) label.textContent = `Reproducir Carta 04`;
+      if (btn) btn.classList.remove(`is-active`);
+      drawIdleWaveform();
+    }
+
+
+    function getThemeColor(varName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    }
+
+    function drawIdleWaveform() {
+      cancelAnimationFrame(waveformRafId);
+      const canvas = document.getElementById(`audio-waveform`);
+      if (!canvas) return;
+      const ctx2d = canvas.getContext(`2d`);
+      if (!ctx2d) return;
+      canvas.width = canvas.offsetWidth || 480;
+      canvas.height = canvas.offsetHeight || 76;
+
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      const lineColor = getThemeColor(`--outline`);
+      ctx2d.strokeStyle = lineColor;
+      ctx2d.lineWidth = 1.5;
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, canvas.height / 2);
+      ctx2d.lineTo(canvas.width, canvas.height / 2);
+      ctx2d.stroke();
+    }
+
+    function animateLiveWaveform() {
+      cancelAnimationFrame(waveformRafId);
+      const canvas = document.getElementById(`audio-waveform`);
+      if (!canvas || !analyserNode) return;
+      const ctx2d = canvas.getContext(`2d`);
+      if (!ctx2d) return;
+      canvas.width = canvas.offsetWidth || 480;
+      canvas.height = canvas.offsetHeight || 76;
+
+      const bufferLength = analyserNode.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      const barColor = getThemeColor(`--secondary`);
+      const peakColor = getThemeColor(`--primary`);
+
+      function renderFrame() {
+        if (!isCluePlaying) return;
+        analyserNode.getByteFrequencyData(dataArray);
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+
+        const barCount = Math.min(32, bufferLength);
+        const gap = 4;
+        const barWidth = Math.max(4, (canvas.width - gap * (barCount - 1)) / barCount);
+
+        for (let i = 0; i < barCount; i++) {
+          const val = dataArray[i] / 255;
+          const barHeight = Math.max(4, val * (canvas.height - 14));
+          const x = i * (barWidth + gap);
+          const y = (canvas.height - barHeight) / 2;
+          ctx2d.fillStyle = val > 0.6 ? peakColor : barColor;
+          ctx2d.fillRect(x, y, barWidth, barHeight);
+        }
+        waveformRafId = requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+    }
+
+    // =========================================================================
+    // NAVIGATION & SCREENS
+    // =========================================================================
+    // =========================================================================
+    // BARRA SUPERIOR (igual a la de Muerte a Medianoche), AJUSTES Y LECTOR DE QR
+    // =========================================================================
+    const QR_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>`;
+
+    function renderHud() {
+      const root = document.getElementById(`hudroot`);
+      if (!root) return;
+      const s = appState.screen;
+      const c = CASES[appState.activeCaseId];
+      const inGame = (s === `dashboard` || s === `victory`) && c;
+      const name = inGame ? `${c.numberLabel} · ${c.genre}` : `Trilogía Escape Room`;
+      const hard = appState.profile === `inspector`;
+      const centro = s === `dashboard`
+        ? `<div class="timer-c"><div id="hud-timer" class="timer">${formatTime(appState.remainingSeconds)}</div></div>`
+        : `<div class="name">${name}</div>`;
+      const pause = s === `dashboard`
+        ? `<button type="button" id="hud-pause" class="ibtn ${appState.timerPaused ? `on` : ``}" onclick="toggleTimerPause()" aria-label="Pausar" ${hard ? `disabled title="Solo en perfil Novato"` : ``}>${appState.timerPaused ? `▶` : `⏸`}</button>
+           <button type="button" id="hud-restart" class="ibtn" onclick="catReset()" aria-label="Reiniciar caso" ${hard ? `disabled title="Solo en perfil Novato"` : ``}>↺</button>`
+        : ``;
+      const soundOn = appState.audioEnabled && !appState.isMuted;
+      root.innerHTML = `<div class="hud ${s === `dashboard` ? `dense` : ``}"><div class="hud-in">
+        <button type="button" class="ibtn" onclick="catBack()" aria-label="Volver atrás">←</button>
+        <a class="ibtn" href="index.html#/" aria-label="Inicio" onclick="Bgm.stop();pauseTimerLoop();persistState()">⌂</a>
+        ${centro}
+        <button type="button" class="ibtn sc" onclick="Scan.open()" aria-label="Escanear código QR">${QR_SVG}<span>Scan QR</span></button>
+        <button type="button" class="ibtn ${soundOn ? `on` : ``}" onclick="toggleAudioMute()" aria-label="Sonido">♪</button>${pause}
+        <button type="button" class="ibtn" onclick="catSheet(true)" aria-label="Ajustes">⚙</button>
+      </div></div>`;
+      if (s === `dashboard`) updateTimerUI();
+    }
+
+    function irALaListaDeCasos() {
+      Bgm.stop();
+      stopClueAudio();
+      pauseTimerLoop();
+      persistState();
+      location.href = `index.html#/escape`;
+    }
+
+    function catBack() {
+      irALaListaDeCasos();
+    }
+
+    function catRetry() {
+      stopClueAudio();
+      appState.selectedCaseId = appState.activeCaseId;
+      acknowledgeAndLaunchCase();
+    }
+
+    function catSheet(open) {
+      const el = document.getElementById(`cat-sheet`);
+      if (el) el.classList.toggle(`open`, Boolean(open));
+    }
+
+    function resetSheet(open) {
+      const el = document.getElementById(`reset-sheet`);
+      if (el) el.classList.toggle(`open`, Boolean(open));
+      if (!open) appState.pendingProfile = null;
+    }
+
+    function catReset() {
+      catSheet(false);
+      if (appState.screen !== `dashboard` || !appState.activeCaseId) return;
+      if (appState.profile === `inspector`) return;
+      resetSheet(true);
+    }
+
+    function catResetOk() {
+      const pend = appState.pendingProfile;
+      resetSheet(false);
+      if (pend) {
+        applyProfile(pend);
+        stopClueAudio();
+        appState.selectedCaseId = appState.activeCaseId;
+        acknowledgeAndLaunchCase();
+        return;
+      }
+      if (appState.profile === `inspector` || !appState.activeCaseId) return;
+      stopClueAudio();
+      appState.selectedCaseId = appState.activeCaseId;
+      acknowledgeAndLaunchCase();
+    }
+
+    const Scan = {
+      stream: null, raf: 0, det: null, busy: false,
+      async open() {
+        document.getElementById(`scan`).classList.add(`open`);
+        const v = document.getElementById(`scanv`);
+        v.style.display = ``;
+        document.getElementById(`scanmsg`).textContent = `Apunten la cámara al código QR del libro.`;
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(`nocam`);
+          this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: `environment` } }, audio: false });
+          v.srcObject = this.stream;
+          await v.play();
+          this.loop();
+        } catch (e) {
+          v.style.display = `none`;
+          document.getElementById(`scanmsg`).textContent = (window.isSecureContext ? `No se pudo usar la cámara. ` : `La cámara en vivo necesita una conexión segura (https). `) + `Toquen «Tomar foto del código» y apunten al QR.`;
+        }
+      },
+      close() {
+        cancelAnimationFrame(this.raf);
+        if (this.stream) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; }
+        document.getElementById(`scanv`).srcObject = null;
+        document.getElementById(`scan`).classList.remove(`open`);
+      },
+      lib() {
+        if (window.jsQR) return Promise.resolve(true);
+        return new Promise((res) => {
+          const sc = document.createElement(`script`);
+          sc.src = `vendor/jsQR.min.js`;
+          sc.onload = () => res(true);
+          sc.onerror = () => res(false);
+          document.head.appendChild(sc);
+        });
+      },
+      async decode(cv) {
+        if (`BarcodeDetector` in window) {
+          try { this.det = this.det || new BarcodeDetector({ formats: [`qr_code`] }); const r = await this.det.detect(cv); if (r.length) return r[0].rawValue; } catch (e) {}
+        }
+        if (await this.lib()) {
+          const d = cv.getContext(`2d`).getImageData(0, 0, cv.width, cv.height);
+          const q = jsQR(d.data, cv.width, cv.height);
+          if (q) return q.data;
+        }
+        return null;
+      },
+      loop() {
+        const v = document.getElementById(`scanv`);
+        const cv = document.createElement(`canvas`);
+        const step = async () => {
+          if (!this.stream) return;
+          if (v.readyState >= 2 && !this.busy) {
+            this.busy = true;
+            cv.width = v.videoWidth; cv.height = v.videoHeight;
+            cv.getContext(`2d`).drawImage(v, 0, 0);
+            const t = await this.decode(cv);
+            this.busy = false;
+            if (t && this.handle(t)) return;
+          }
+          this.raf = requestAnimationFrame(() => setTimeout(step, 150));
+        };
+        step();
+      },
+      handle(text) {
+        let h = ``;
+        try { h = new URL(text, location.href).hash; } catch (e) {}
+        if (/^#\/(c[1-6](\/|$)|casos)/.test(h)) {
+          this.close();
+          playSuccessChime();
+          location.href = `index.html` + h;
+          return true;
+        }
+        document.getElementById(`scanmsg`).textContent = `Ese código no es de este juego. Prueben con otro.`;
+        playErrorBuzz();
+        return false;
+      },
+      async fromFile(file) {
+        if (!file) return;
+        const img = await createImageBitmap(file);
+        const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+        const cv = document.createElement(`canvas`);
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext(`2d`).drawImage(img, 0, 0, cv.width, cv.height);
+        const t = await this.decode(cv);
+        if (!t) { document.getElementById(`scanmsg`).textContent = `No pude leer el código. Acérquense, con buena luz, y prueben de nuevo.`; return; }
+        this.handle(t);
+      }
+    };
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showScreen(screenName) {
+      appState.screen = screenName;
+      window.scrollTo(0, 0);
+      const views = {
+        welcome: document.getElementById(`view-welcome`),
+        cases: document.getElementById(`view-cases`),
+        dashboard: document.getElementById(`view-dashboard`),
+        victory: document.getElementById(`view-victory`)
+      };
+      Object.keys(views).forEach((key) => {
+        if (views[key]) {
+          views[key].classList.toggle(`is-hidden`, key !== screenName);
+        }
+      });
+
+      const navCasesBtn = document.getElementById(`btn-nav-cases`);
+      if (navCasesBtn) {
+        navCasesBtn.classList.toggle(`is-hidden`, screenName === `welcome` || screenName === `cases`);
+      }
+      refreshIcons();
+      renderHud();
+    }
+
+    function startExperience() {
+      updateKeyBadge();
+      ensureAudioContext();
+      playBootChime();
+      renderCasesGrid();
+      selectCase(appState.selectedCaseId || `orbital`);
+      showScreen(`cases`);
+      persistState();
+    }
+
+    function backToWelcome() {
+      showScreen(`welcome`);
+      persistState();
+    }
+
+    function navigateToCases(btn) {
+      stopClueAudio();
+      pauseTimerLoop();
+      renderCasesGrid();
+      selectCase(appState.activeCaseId || appState.selectedCaseId || `orbital`);
+      showScreen(`cases`);
+      persistState();
+    }
+
+    // =========================================================================
+    // CASE SELECTION & BRIEFING
+    // =========================================================================
+    function renderCasesGrid() {
+      const grid = document.getElementById(`cases-grid`);
+      if (!grid) return;
+
+      const caseList = [CASES.orbital, CASES.noir, CASES.ritual];
+      const triOpen = hasKey(`trilogia`);
+      const mmOpen = hasKey(`mm1`);
+      const mmCard = mmOpen ? `
+          <a class="case-card is-mm" href="index.html#/casos">
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="case-meta-row">
+                <span class="badge is-amber">Juego aparte · Misterio para parejas y amigos</span>
+                <span class="badge is-cyan">Desbloqueado</span>
+              </div>
+              <h2 class="card-title">Muerte a Medianoche · Temporada 1</h2>
+              <p class="lede" style="font-size: 0.9rem;">Una noche, una villa, un asesinato y cuatro sospechosos. Resuelvan en pareja o con amigos, con el libro en la mesa y el teléfono como reloj, música y archivo de pistas.</p>
+            </div>
+            <div class="case-stats">
+              <div class="stat-box"><span class="mono-label">Cronómetro</span><span class="stat-value">Libre o 60:00</span></div>
+              <div class="stat-box"><span class="mono-label">Módulos</span><span class="stat-value">Audio · Pistas · Acusación</span></div>
+            </div>
+            <span class="btn btn-primary" style="pointer-events:none"><i data-lucide="search" width="18" height="18" aria-hidden="true"></i> Elegir un caso</span>
+          </a>` : `
+          <button type="button" class="case-card is-mm is-locked" onclick="lockedNotice()">
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="case-meta-row">
+                <span class="badge is-amber">Juego aparte · Misterio para parejas y amigos</span>
+                <span class="badge is-amber">🔒 Bloqueado</span>
+              </div>
+              <h2 class="card-title">Muerte a Medianoche · Temporada 1</h2>
+              <p class="lede" style="font-size: 0.9rem;">Escanea el QR de tu libro e ingresa la clave de compra para abrirlo.</p>
+            </div>
+          </button>`;
+      grid.innerHTML = caseList.map((c, idx) => {
+        if (!triOpen) {
+          if (idx > 0) return ``;
+          return `
+          <button type="button" class="case-card is-locked" onclick="lockedNotice()">
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="case-meta-row">
+                <span class="badge is-pink">Juego aparte · Escape rooms</span>
+                <span class="badge is-amber">🔒 Bloqueado</span>
+              </div>
+              <h2 class="card-title">Trilogía Escape Room</h2>
+              <p class="lede" style="font-size: 0.9rem;">3 aventuras Print &amp; Play. Se desbloquea con la clave de compra.</p>
+            </div>
+          </button>`;
+        }
+        const isSelected = appState.selectedCaseId === c.id;
+        const solvedInfo = appState.completedCases[c.id];
+        const inProgress = appState.activeCaseId === c.id && !appState.finalSolved;
+
+        let statusBadge = `<span class="badge">Disponible</span>`;
+        if (solvedInfo) {
+          statusBadge = `<span class="badge is-cyan">Resuelto · Rango ${solvedInfo.rank}</span>`;
+        } else if (inProgress) {
+          statusBadge = `<span class="badge is-amber">En curso · ${formatTime(appState.remainingSeconds)}</span>`;
+        }
+
+        return `
+          <button
+            type="button"
+            class="case-card ${isSelected ? `is-selected` : ``}"
+            onclick="selectCase('${c.id}', true)"
+            aria-pressed="${isSelected ? `true` : `false`}"
+          >
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="case-meta-row">
+                <span class="badge is-pink">${c.numberLabel} · ${c.genre}</span>
+                ${statusBadge}
+              </div>
+              <h2 class="card-title">${c.title}</h2>
+            </div>
+            <div class="case-stats">
+              <div class="stat-box">
+                <span class="mono-label">Cronómetro</span>
+                <span class="stat-value">${c.durationMinutes}:00 min</span>
+              </div>
+              <div class="stat-box">
+                <span class="mono-label">Módulos</span>
+                <span class="stat-value">A+B · Audio · Llave</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join(``) + mmCard;
+    }
+
+    function selectCase(caseId, fromClick) {
+      if (!CASES[caseId]) return;
+      if (!hasKey(`trilogia`)) {
+        const pnl = document.getElementById(`case-briefing-panel`);
+        if (pnl) pnl.classList.add(`is-hidden`);
+        renderCasesGrid();
+        return;
+      }
+      appState.selectedCaseId = caseId;
+      renderCasesGrid();
+
+      const c = CASES[caseId];
+      const panel = document.getElementById(`case-briefing-panel`);
+      const genreBadge = document.getElementById(`briefing-genre-badge`);
+      const durBadge = document.getElementById(`briefing-duration-badge`);
+      const titleEl = document.getElementById(`briefing-title`);
+      const storyEl = document.getElementById(`briefing-story`);
+      const statusText = document.getElementById(`briefing-status-text`);
+      const resumeBtn = document.getElementById(`btn-resume-case`);
+      const launchBtn = document.getElementById(`btn-launch-case`);
+
+      if (panel) panel.classList.remove(`is-hidden`);
+      if (genreBadge) genreBadge.textContent = `${c.numberLabel} · ${c.genre}`;
+      if (durBadge) durBadge.textContent = `${c.durationMinutes} minutos`;
+      if (titleEl) titleEl.textContent = c.title;
+      const introTitle = document.getElementById(`intro-title`);
+      if (introTitle) introTitle.textContent = `${c.numberLabel} · ${c.title}`;
+      const hero = document.getElementById(`intro-hero`);
+      if (hero) {
+        hero.style.display = `none`;
+        hero.onload = () => { hero.style.display = `block`; };
+        hero.onerror = () => { hero.style.display = `none`; };
+        hero.alt = c.title;
+        hero.src = `img/escape-${c.id}.jpg`;
+      }
+      const ackTimer = document.getElementById(`ack-timer`);
+      if (ackTimer) ackTimer.textContent = `Pulsen COMENZAR EL JUEGO: se activan el cronómetro (${c.durationMinutes}:00) y el sonido.`;
+
+      const hasInProgress = appState.activeCaseId === caseId && !appState.finalSolved;
+      if (resumeBtn) resumeBtn.classList.toggle(`is-hidden`, !hasInProgress);
+      if (launchBtn) {
+        launchBtn.innerHTML = hasInProgress
+          ? `<i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i> Reiniciar Caso desde ${c.durationMinutes}:00`
+          : `<i data-lucide="play" width="18" height="18" aria-hidden="true"></i> COMENZAR EL JUEGO`;
+      }
+
+      if (statusText) {
+        if (appState.completedCases[caseId]) {
+          statusText.textContent = `Completado (Rango ${appState.completedCases[caseId].rank})`;
+        } else if (hasInProgress) {
+          statusText.textContent = `Partida guardada (${formatTime(appState.remainingSeconds)} restantes)`;
+        } else {
+          statusText.textContent = `Listo para iniciar`;
+        }
+      }
+
+      refreshProfileUI();
+      refreshIcons();
+      persistState();
+      if (fromClick && panel) {
+        setTimeout(() => panel.scrollIntoView({ behavior: `smooth`, block: `center` }), 60);
+      }
+    }
+
+
+    function resumeSavedCase() {
+      ensureAudioContext();
+      if (!appState.activeCaseId || !CASES[appState.activeCaseId]) return;
+      appState.timerPaused = false;
+      openActiveDashboard(true);
+    }
+
+    // =========================================================================
+    // ACTIVE GAME DASHBOARD & TIMER
+    // =========================================================================
+
+
+
+    function formatTime(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, `0`)}:${String(secs).padStart(2, `0`)}`;
+    }
+
+    // Música de fondo por caso (audio/ambiente-<caso>.mp3) y tic-tac del reloj
+    const Bgm = {
+      a: null, id: null, ducked: false,
+      start(id) {
+        try {
+          if (!this.a || this.id !== id) {
+            if (this.a) this.a.pause();
+            this.a = new Audio(`audio/ambiente-${id}.mp3`);
+            this.a.loop = true;
+            this.id = id;
+          }
+          this.apply();
+        } catch (e) {}
+      },
+      stop() { try { if (this.a) { this.a.pause(); this.a = null; this.id = null; } } catch (e) {} },
+      duck(on) { this.ducked = Boolean(on); this.apply(); },
+      apply() {
+        const a = this.a;
+        if (!a) return;
+        const run = !appState.timerPaused && !appState.finalSolved && !appState.defeated && !appState.isMuted && appState.remainingSeconds > 0;
+        a.volume = this.ducked ? 0.1 : 0.32;
+        if (run) a.play().catch(() => {}); else a.pause();
+      }
+    };
+    let tickPar = 0;
+    function playTick() {
+      if (!appState.audioEnabled || appState.isMuted || isCluePlaying) return;
+      tickPar = 1 - tickPar;
+      playFx(tickPar ? `tick` : `tock`, 0.35, () => playTone(tickPar ? 1900 : 1350, 0.035, `square`, 0.022, 0));
+    }
+
+/* ============ celebración al cerrar un caso: confeti, fuegos y aplausos ============ */
+function Celebrar(silencio){
+  try{
+    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!silencio){const a=new Audio('audio/aplausos.mp3');a.volume=.85;a.play().catch(()=>{});}
+    if(reduce)return;
+    const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
+    cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+    document.body.appendChild(cv);const ctx=cv.getContext('2d');const W=cv.width=innerWidth,H=cv.height=innerHeight;
+    const cols=['#ff2d78','#00ffcc','#ffe04a','#ffffff','#8b6cff'];
+    const conf=[...Array(170)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.7,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+    const chispas=[];const estallido=(x,y)=>{const c=cols[Math.random()*cols.length|0];for(let i=0;i<46;i++){const a=Math.PI*2*i/46,v=2+Math.random()*4;chispas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c});}};
+    const lanza=[[.5,0],[.2,.45],[.8,.8],[.35,1.2],[.65,1.6],[.5,2.1]];let k=0;const t0=performance.now();
+    (function f(t){const e=(t-t0)/1000;ctx.clearRect(0,0,W,H);
+      while(k<lanza.length&&e>=lanza[k][1]){estallido(W*lanza[k][0],H*(.22+Math.random()*.2));k++;}
+      conf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore();});
+      chispas.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.05;q.vx*=.985;q.l-=.014;if(q.l>0){ctx.globalAlpha=Math.max(0,q.l);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,2.4,0,7);ctx.fill();}});ctx.globalAlpha=1;
+      if(e<7)requestAnimationFrame(f);else cv.remove();})(t0);
+  }catch(e){}
+}
+
+    function startTimerLoop() {
+      pauseTimerLoop();
+      if (appState.finalSolved || appState.remainingSeconds <= 0) {
+        updateTimerUI();
+        return;
+      }
+      appState.timerRunning = true;
+      appState.timerPaused = false;
+      updateTimerUI();
+      timerIntervalId = setInterval(() => {
+        if (appState.timerPaused || appState.finalSolved) return;
+        if (appState.remainingSeconds > 0) {
+          appState.remainingSeconds -= 1;
+          playTick();
+          if (appState.releaseLeft > 0) {
+            appState.releaseLeft -= 1;
+            if (appState.releaseLeft === 0) { addLog(`Respuesta liberada: ya pueden pedirla.`, `note`); renderSteps(); } else { const rb = $id(`release-left`); if (rb) rb.textContent = formatTime(appState.releaseLeft); }
+          }
+          updateTimerUI();
+          if (appState.remainingSeconds % 5 === 0) {
+            persistState();
+          }
+        }
+        if (appState.remainingSeconds <= 0) {
+          appState.remainingSeconds = 0;
+          onTimeout();
+          updateTimerUI();
+          persistState();
+        }
+      }, 1000);
+    }
+
+    function pauseTimerLoop() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+      appState.timerRunning = false;
+    }
+
+    function toggleTimerPause() {
+      if (appState.finalSolved || appState.remainingSeconds <= 0 || appState.profile === `inspector`) return;
+      if (appState.timerPaused) {
+        appState.timerPaused = false;
+        startTimerLoop();
+        addLog(`Cronómetro reanudado.`, `note`);
+      } else {
+        appState.timerPaused = true;
+        pauseTimerLoop();
+        addLog(`Cronómetro en pausa.`, `note`);
+      }
+      Bgm.apply();
+      updateTimerUI();
+      persistState();
+    }
+
+
+    function updateTimerUI() {
+      const display = document.getElementById(`timer-display`);
+      const bar = document.getElementById(`hud-timer-bar`);
+      const stateLabel = document.getElementById(`timer-state-label`);
+      const pauseLabel = document.getElementById(`pause-btn-label`);
+      const timeoutBanner = document.getElementById(`timeout-banner`);
+      const penEl = document.getElementById(`hud-penalties`);
+      const hintsEl = document.getElementById(`hud-hints-used`);
+
+      if (display) display.textContent = formatTime(appState.remainingSeconds);
+      if (penEl) penEl.textContent = String(appState.penaltiesCount);
+      if (hintsEl) hintsEl.textContent = String(helpsUsed());
+
+      if (bar) {
+        bar.classList.remove(`is-warning`, `is-critical`);
+        if (appState.remainingSeconds <= 180) {
+          bar.classList.add(`is-critical`);
+        } else if (appState.remainingSeconds <= 600) {
+          bar.classList.add(`is-warning`);
+        }
+      }
+
+      if (stateLabel) {
+        if (appState.finalSolved) {
+          stateLabel.textContent = `Detenido (Resuelto)`;
+          stateLabel.style.color = `var(--secondary)`;
+        } else if (appState.remainingSeconds <= 0) {
+          stateLabel.textContent = `Tiempo Agotado`;
+          stateLabel.style.color = `var(--error)`;
+        } else if (appState.timerPaused) {
+          stateLabel.textContent = `En Pausa`;
+          stateLabel.style.color = `var(--tertiary)`;
+        } else {
+          stateLabel.textContent = `En Curso`;
+          stateLabel.style.color = `var(--secondary)`;
+        }
+      }
+
+      if (pauseLabel) {
+        pauseLabel.textContent = appState.timerPaused ? `Reanudar` : `Pausar`;
+      }
+
+      if (timeoutBanner) {
+        const out = appState.remainingSeconds <= 0 && !appState.finalSolved;
+        timeoutBanner.classList.toggle(`is-hidden`, !out);
+        if (out) {
+          const t = $id(`timeout-text`);
+          const ob = $id(`btn-overtime`);
+          const insp = appState.profile === `inspector`;
+          if (t) t.innerHTML = insp
+            ? `<strong>Tiempo agotado (00:00).</strong> Perfil Inspector: el caso termina sin resolver. Pueden reintentarlo desde cero.`
+            : `<strong>Tiempo agotado (00:00).</strong> Perfil Novato: pueden pedir una prórroga de +05:00 para terminar (la nota final baja a C).`;
+          if (ob) ob.classList.toggle(`is-hidden`, insp);
+        }
+      }
+
+      const hudTimer = document.getElementById(`hud-timer`);
+      if (hudTimer) {
+        hudTimer.textContent = formatTime(appState.remainingSeconds);
+        hudTimer.className = `timer` + ((appState.remainingSeconds <= 180 || appState.remainingSeconds <= 0) ? ` low` : ``) + (appState.timerPaused ? ` paused` : ``);
+      }
+      const hudPause = document.getElementById(`hud-pause`);
+      if (hudPause) {
+        hudPause.textContent = appState.timerPaused ? `▶` : `⏸`;
+        hudPause.classList.toggle(`on`, appState.timerPaused);
+        hudPause.disabled = appState.finalSolved || appState.remainingSeconds <= 0 || appState.profile === `inspector`;
+      }
+      const hudRestart = document.getElementById(`hud-restart`);
+      if (hudRestart) {
+        hudRestart.disabled = appState.profile === `inspector`;
+      }
+    }
+
+
+    function resetCurrentCase(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i> <span>¿Confirmar?</span>`;
+        refreshIcons();
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> <span>Reiniciar</span>`;
+            refreshIcons();
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> <span>Reiniciar</span>`;
+      stopClueAudio();
+      appState.selectedCaseId = appState.activeCaseId;
+      acknowledgeAndLaunchCase();
+    }
+
+    // =========================================================================
+    // PUZZLE VALIDATION: MODULE 1 (CARD COMBO), MODULE 2 (AUDIO), MODULE 3 (FINAL)
+    // =========================================================================
+
+
+    function handleNoteKeydown(ev) {
+      if (ev.key === `Enter`) addDetectiveNote();
+    }
+
+
+
+
+
+
+
+    // =========================================================================
+    // MOTOR DE PASOS: 5 por caso · perfiles Novato / Inspector · ayudas con costo · retos opcionales
+    // Reglas de tiempo iguales a Muerte a Medianoche: error −2:00 · pista o ayuda −2:00 ·
+    // reto opcional +2:00 si acierta, −1:00 si falla (un solo intento) · 3 errores seguidos = panel bloqueado 60 s.
+    // =========================================================================
+    const HELP_SECONDS = 120;
+    const RETO_OK_SECONDS = 120;
+    const RETO_FAIL_SECONDS = 60;
+    const MAX_FALLOS = 3;
+    const BLOQUEO_MS = 60000;
+    const normR = (t) => String(t == null ? `` : t).normalize(`NFD`).replace(/[̀-ͯ]/g, ``).replace(/[^a-zA-Z0-9]/g, ``).toUpperCase();
+    const $id = (x) => document.getElementById(x);
+
+    function helpsUsed() {
+      return appState.unlockedHints.length + appState.transcriptSteps.length;
+    }
+
+    function refreshProfileUI() {
+      const n = $id(`prof-novato`);
+      const i = $id(`prof-inspector`);
+      const d = $id(`prof-duelo`);
+      const note = $id(`prof-note`);
+      const cur = appState.duel ? `duelo` : appState.profile;
+      if (n) n.className = `btn btn-compact` + (cur === `novato` ? ` btn-primary` : ``);
+      if (i) i.className = `btn btn-compact` + (cur === `inspector` ? ` btn-primary` : ``);
+      if (d) d.className = `btn btn-compact` + (cur === `duelo` ? ` btn-primary` : ``);
+      if (note) {
+        note.textContent = cur === `novato`
+          ? `Novato: si se acaba el tiempo pueden pedir prórrogas de +05:00 (la nota final baja a C).`
+          : (cur === `inspector`
+            ? `Inspector: al llegar a 00:00 el caso termina sin resolver y no hay prórroga.`
+            : `Duelo: Dos jugadores, un teléfono cada uno, la misma aventura. Comienzan a la vez. El jugador que termina primero puede dar la respuesta final una sola vez, si acierta, gana la partida; si falla, gana automáticamente el otro jugador. No hay opción de pausa, reinicio ni prórroga.`);
+      }
+    }
+
+    function caseInProgress() {
+      return Boolean(appState.activeCaseId) && appState.activeCaseId === appState.selectedCaseId && !appState.finalSolved && !appState.defeated;
+    }
+
+    function applyProfile(p) {
+      appState.duel = p === `duelo`;
+      appState.profile = p === `novato` ? `novato` : `inspector`;
+    }
+
+    function setProfile(p) {
+      if (caseInProgress()) {
+        const cur = appState.duel ? `duelo` : appState.profile;
+        if (p === cur) return;
+        appState.pendingProfile = p;
+        resetSheet(true);
+        return;
+      }
+      applyProfile(p);
+      refreshProfileUI();
+      persistState();
+    }
+
+    function askCost(btn, fn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.dataset.orig = btn.innerHTML;
+        btn.textContent = `¿Confirmar −02:00?`;
+        setTimeout(() => {
+          if (btn.isConnected && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = btn.dataset.orig;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      fn();
+    }
+
+    function acknowledgeAndLaunchCase() {
+      if (!hasKey(`trilogia`)) { lockedNotice(); return; }
+      ensureAudioContext();
+      const c = CASES[appState.selectedCaseId];
+      if (!c) return;
+
+      appState.activeCaseId = c.id;
+      appState.totalSeconds = c.durationMinutes * 60;
+      appState.remainingSeconds = appState.totalSeconds;
+      appState.timerPaused = false;
+      appState.finalSolved = false;
+      appState.defeated = false;
+      appState.duelActive = appState.duel;
+      if (appState.duelActive) appState.profile = `inspector`;
+      appState.duelLost = false;
+      appState.rivalWon = false;
+      appState.timeoutHandled = false;
+      appState.stepIdx = 0;
+      appState.answers = [];
+      appState.failStreak = 0;
+      appState.lockUntil = 0;
+      appState.penaltiesCount = 0;
+      appState.overtimeAddedSeconds = 0;
+      appState.audioPlayCount = 0;
+      appState.transcriptSteps = [];
+      appState.unlockedHints = [];
+      appState.retos = {};
+      appState.releaseStep = -1;
+      appState.releaseLeft = 0;
+      appState.releasedSteps = [];
+      appState.logs = [];
+
+      addLog(`Misión iniciada: ${c.title} (${c.durationMinutes}:00) · perfil ${appState.profile === `inspector` ? `Inspector` : `Novato`}${appState.duelActive ? ` · MODO DUELO` : ``}.`, `ok`);
+      playBootChime();
+      Bgm.start(c.id);
+      openActiveDashboard(true);
+    }
+
+    function openActiveDashboard(autoStartTimer) {
+      const c = CASES[appState.activeCaseId];
+      if (!c) return;
+      const caseBadge = $id(`dash-case-badge`);
+      const genreBadge = $id(`dash-genre-badge`);
+      const titleEl = $id(`dash-case-title`);
+      if (caseBadge) caseBadge.textContent = c.numberLabel;
+      if (genreBadge) genreBadge.textContent = c.genre + ` · ` + (appState.profile === `inspector` ? `Inspector` : `Novato`);
+      if (titleEl) titleEl.textContent = c.title;
+      const strip = $id(`dash-strip`);
+      if (strip) {
+        strip.style.display = `none`;
+        strip.onload = () => { strip.style.display = `block`; };
+        strip.onerror = () => { strip.style.display = `none`; };
+        strip.alt = c.title;
+        strip.src = `img/escape-${c.id}.jpg`;
+      }
+
+      renderProgress();
+      renderSteps();
+      renderRetos();
+      renderLogs();
+      showScreen(`dashboard`);
+
+      if (autoStartTimer && !appState.finalSolved && !appState.defeated && appState.remainingSeconds > 0) {
+        Bgm.start(c.id);
+        startTimerLoop();
+      } else {
+        updateTimerUI();
+      }
+      persistState();
+    }
+
+    function renderProgress() {
+      const list = $id(`progress-list`);
+      const c = CASES[appState.activeCaseId];
+      if (!list || !c) return;
+      list.innerHTML = c.steps.map((s, i) => {
+        const done = appState.finalSolved || i < appState.stepIdx;
+        const cur = !done && i === appState.stepIdx && !appState.defeated;
+        const cls = done ? `is-done` : (cur ? `is-active` : ``);
+        const tag = done ? `<span class="badge is-cyan">Completado</span>` : (cur ? `<span class="badge is-pink">Activo</span>` : `<span class="badge">En espera</span>`);
+        return `<li class="progress-step ${cls}"><span style="font-size: 0.9rem;">${i + 1}. ${escapeHtml(s.title)}</span>${tag}</li>`;
+      }).join(``);
+    }
+
+    function renderSteps() {
+      const c = CASES[appState.activeCaseId];
+      const box = $id(`steps-stack`);
+      if (!c || !box) return;
+      stopClueAudio();
+
+      // Conservar lo que ya se escribió en los campos
+      const keep = {};
+      box.querySelectorAll(`input[data-f]`).forEach((el) => { keep[el.dataset.f] = el.value; });
+
+      const over = appState.defeated || (appState.remainingSeconds <= 0 && !appState.finalSolved);
+      let duelBox = ``;
+      if (appState.duelLost || (appState.duelActive && appState.defeated)) {
+        const why = appState.rivalWon ? `Su rival ya acertó.` : (appState.remainingSeconds <= 0 ? `Se acabó el tiempo.` : `La respuesta final no fue correcta.`);
+        duelBox = `<article class="neon-panel is-pink"><div class="module-header"><div style="display:grid;gap:2px;"><p class="kicker">Modo duelo</p><h2 class="card-title">DUELO PERDIDO</h2></div><span class="badge is-pink">Derrota</span></div><p class="lede" style="font-size:.92rem;margin:0">Han perdido el duelo. ${why} Pueden jugar otro duelo desde cero.</p><div class="formula-row"><button type="button" class="btn btn-primary" onclick="duelAgain()">Otro duelo</button></div></article>`;
+      } else if (appState.duelActive && !appState.finalSolved) {
+        duelBox = `<div class="feedback-box is-info" style="margin-bottom:var(--space-sm)"><span><strong>MODO DUELO.</strong> La respuesta final se da una sola vez.</span><button type="button" class="btn btn-compact" onclick="rivalWonBtn(this)">Mi rival ya ganó</button></div>`;
+      }
+      box.innerHTML = duelBox + c.steps.map((s, i) => {
+        const done = appState.finalSolved || i < appState.stepIdx;
+        const cur = !done && i === appState.stepIdx;
+        if (done) {
+          return `<article class="neon-panel is-neutral"><div class="module-header"><div style="display:grid;gap:2px;"><p class="kicker">${escapeHtml(s.kicker)}</p><h2 class="card-title">${escapeHtml(s.title)}</h2></div><span class="badge is-cyan">Completado</span></div><p class="mono-label" style="margin:0">Respuesta: ${escapeHtml(appState.answers[i] || ``)}</p></article>`;
+        }
+        if (!cur) {
+          return `<article class="neon-panel is-neutral" style="opacity:.55"><div class="module-header"><div style="display:grid;gap:2px;"><p class="kicker">Paso ${i + 1}</p><h2 class="card-title">Bloqueado</h2></div><span class="badge is-amber">Bloqueado</span></div><p class="mono-label" style="margin:0;text-transform:none">Superen el paso anterior para verlo.</p></article>`;
+        }
+        const fields = s.fields.map((f, k) => `<div class="field-group"><label class="field-label" for="st-f${k}">${escapeHtml(f.label)}</label><input id="st-f${k}" data-f="${i}-${k}" class="field-input is-mono" autocomplete="off" placeholder="${escapeHtml(f.ph || ``)}" ${over ? `disabled` : ``} onkeydown="stepKey(event)"></div>`).join(``);
+        const revealed = appState.transcriptSteps.includes(i);
+        const audio = s.audio ? `
+          <div class="audio-deck">
+            <div class="audio-controls-row">
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                <button type="button" id="btn-play-clue" class="btn btn-secondary" onclick="toggleClueAudio()" ${over ? `disabled` : ``}>
+                  <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+                  <span id="play-clue-label">Reproducir Carta 04</span>
+                </button>
+                ${revealed ? `` : `<button type="button" class="btn btn-compact" onclick="askCost(this, () => revealTranscript(${i}))" ${over ? `disabled` : ``}><i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i><span>Transcripción (−02:00)</span></button>`}
+              </div>
+              <span class="mono-label">Reproducciones: ${appState.audioPlayCount}</span>
+            </div>
+            <canvas id="audio-waveform" class="waveform-canvas" aria-label="Visualizador de señal de audio"></canvas>
+            ${revealed ? `<div class="transcript-box">${escapeHtml(s.transcript)}</div>` : ``}
+          </div>` : ``;
+        const hints = s.hints.map((h, k) => {
+          const key = i + `-` + k;
+          const open = appState.unlockedHints.includes(key);
+          const prevOpen = k === 0 || appState.unlockedHints.includes(i + `-` + (k - 1));
+          return `<div class="hint-item"><div class="hint-header"><strong style="font-size:.88rem;">Pista ${k + 1}</strong>${open ? `<span class="badge is-cyan">Abierta</span>` : `<button type="button" class="btn btn-compact btn-warning" ${(!prevOpen || over) ? `disabled` : ``} onclick="askCost(this, () => unlockHint(${i}, ${k}))">Revelar (−02:00)</button>`}</div>${open ? `<p style="margin:0;font-size:.88rem;color:var(--on-surface-variant);">${escapeHtml(h)}</p>` : ``}</div>`;
+        }).join(``);
+        let releaseBox = ``;
+        if (appState.releaseStep === i) {
+          releaseBox = appState.releaseLeft > 0
+            ? `<div class="feedback-box is-info"><span>Se agotaron las pistas y la respuesta sigue incorrecta. La respuesta se libera en <strong id="release-left">${formatTime(appState.releaseLeft)}</strong> (el cronómetro sigue corriendo). Aprovechen para revisar el libro.</span></div>`
+            : `<div class="feedback-box is-info"><span>La respuesta ya está liberada.</span><button type="button" class="btn btn-compact btn-warning" ${over ? `disabled` : ``} onclick="useRelease()">Mostrar la respuesta y avanzar</button></div>`;
+        }
+        return `
+          <article class="neon-panel ${s.audio ? `is-cyan` : ``}">
+            <div class="module-header">
+              <div style="display: grid; gap: 2px;">
+                <p class="kicker">${escapeHtml(s.kicker)}</p>
+                <h2 class="card-title">${escapeHtml(s.title)}</h2>
+              </div>
+              <span class="badge is-pink">Activo</span>
+            </div>
+            <p class="lede" style="font-size: 0.92rem;">${escapeHtml(s.text)}</p>
+            ${audio}
+            <div class="formula-row">
+              ${fields}
+              <button type="button" class="btn btn-primary" onclick="verifyStep()" ${over ? `disabled` : ``}>
+                <i data-lucide="${i === c.steps.length - 1 ? `unlock` : `check`}" width="18" height="18" aria-hidden="true"></i>
+                ${i === c.steps.length - 1 ? `Abrir` : `Validar`}
+              </button>
+            </div>
+            <div id="step-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+            ${releaseBox}
+            <div class="hints-list">${hints}</div>
+          </article>`;
+      }).join(``);
+
+      box.querySelectorAll(`input[data-f]`).forEach((el) => { if (keep[el.dataset.f] != null) el.value = keep[el.dataset.f]; });
+      refreshIcons();
+      drawIdleWaveform();
+    }
+
+    function stepFb(type, msg) {
+      const box = $id(`step-feedback`);
+      if (!box) return;
+      box.className = `feedback-box ${type}`;
+      const icon = type === `is-success` ? `check-circle-2` : (type === `is-error` ? `alert-octagon` : `info`);
+      box.innerHTML = `<i data-lucide="${icon}" width="18" height="18" aria-hidden="true" style="flex-shrink:0;margin-top:2px;"></i><span>${escapeHtml(msg)}</span>`;
+      refreshIcons();
+    }
+
+    function stepKey(ev) {
+      if (ev.key === `Enter`) verifyStep();
+    }
+
+    function verifyStep() {
+      const c = CASES[appState.activeCaseId];
+      if (!c || appState.finalSolved || appState.defeated || appState.remainingSeconds <= 0) return;
+      const i = appState.stepIdx;
+      const s = c.steps[i];
+      if (!s) return;
+
+      const wait = appState.lockUntil - Date.now();
+      if (wait > 0) {
+        stepFb(`is-info`, `El panel está bloqueado por los errores seguidos. Esperen ${Math.ceil(wait / 1000)} segundos.`);
+        return;
+      }
+      const raw = s.fields.map((f, k) => { const el = document.querySelector(`input[data-f="${i}-${k}"]`); return el ? el.value.trim() : ``; });
+      if (raw.some((v) => !normR(v))) {
+        stepFb(`is-info`, `Completen todos los campos antes de validar.`);
+        return;
+      }
+      const isLast = i === c.steps.length - 1;
+      if (appState.duelActive && isLast) {
+        if (!appState.duelArmedAt || Date.now() - appState.duelArmedAt > 5000) {
+          appState.duelArmedAt = Date.now();
+          stepFb(`is-info`, `Modo duelo: es su única oportunidad. Si aciertan, ganan; si fallan, pierden. Toquen Abrir otra vez para confirmar.`);
+          return;
+        }
+        appState.duelArmedAt = 0;
+      }
+      const ok = raw.every((v, k) => normR(v) === normR(s.answers[k]));
+
+      if (ok) {
+        appState.answers[i] = raw.map((v) => v.toUpperCase()).join(` · `);
+        appState.stepIdx = i + 1;
+        appState.failStreak = 0;
+        if (appState.releaseStep === i) { appState.releaseStep = -1; appState.releaseLeft = 0; }
+        addLog(`Paso ${i + 1} superado: ${s.title}.`, `ok`);
+        if (appState.stepIdx >= c.steps.length) {
+          appState.finalSolved = true;
+          pauseTimerLoop();
+          stopClueAudio();
+          playVictoryFanfare();
+          Bgm.stop();
+          Celebrar(appState.isMuted);
+          recordCompletion(c);
+          renderProgress();
+          updateTimerUI();
+          renderVictoryScreen(c);
+          showScreen(`victory`);
+        } else {
+          playSuccessChime();
+          renderProgress();
+          renderSteps();
+          stepFb(`is-success`, `¡Paso ${i + 1} superado! Sigan con el paso ${i + 2}.`);
+        }
+        persistState();
+        return;
+      }
+
+      if (appState.duelActive && isLast) { duelDefeat(`fail`); return; }
+      appState.failStreak += 1;
+      applyTimePenalty(`Paso ${i + 1}: respuesta incorrecta.`);
+      if (appState.defeated || appState.remainingSeconds <= 0) { renderSteps(); return; }
+      const allHints = s.hints.every((h, k) => appState.unlockedHints.includes(i + `-` + k));
+      if (allHints && appState.releaseStep !== i && !appState.duelActive) {
+        appState.releaseStep = i;
+        appState.releaseLeft = appState.profile === `inspector` ? 240 : 120;
+        addLog(`Sin pistas y sin acierto en el paso ${i + 1}: respuesta liberada en ${formatTime(appState.releaseLeft)}.`, `err`);
+        renderSteps();
+      }
+      if (appState.failStreak >= MAX_FALLOS) {
+        appState.failStreak = 0;
+        appState.lockUntil = Date.now() + BLOQUEO_MS;
+        stepFb(`is-error`, `Penalización (−02:00). Tres errores seguidos: el panel se bloquea 60 segundos. Vuelvan al libro y a las cartas.`);
+        addLog(`Panel bloqueado 60 s por tres errores seguidos.`, `err`);
+      } else {
+        stepFb(`is-error`, `Penalización (−02:00): esa respuesta no es correcta. Revisen el libro y las cartas.`);
+      }
+      persistState();
+    }
+
+    function duelDefeat(reason) {
+      if (appState.defeated || appState.finalSolved) return;
+      appState.defeated = true;
+      appState.duelLost = true;
+      appState.rivalWon = reason === `rival`;
+      appState.timeoutHandled = true;
+      Bgm.stop();
+      pauseTimerLoop();
+      stopClueAudio();
+      addLog(appState.rivalWon ? `Duelo perdido: el rival ya acertó.` : `Duelo perdido: la respuesta final no fue correcta.`, `err`);
+      playErrorBuzz();
+      if (!appState.isMuted) { try { const a = new Audio(`audio/duelo-perdiste.mp3`); a.volume = 0.9; a.play().catch(() => {}); } catch (e) {} }
+      renderProgress();
+      renderSteps();
+      renderRetos();
+      persistState();
+    }
+
+    function rivalWonBtn(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.dataset.orig = btn.innerHTML;
+        btn.textContent = `¿Su rival ya acertó? Toquen otra vez para confirmar`;
+        setTimeout(() => { if (btn.isConnected && btn.dataset.armed === `true`) { btn.dataset.armed = `false`; btn.innerHTML = btn.dataset.orig; } }, 4000);
+        return;
+      }
+      duelDefeat(`rival`);
+    }
+
+    function duelAgain() {
+      appState.selectedCaseId = appState.activeCaseId;
+      appState.duel = true;
+      acknowledgeAndLaunchCase();
+    }
+
+    function useRelease() {
+      const c = CASES[appState.activeCaseId];
+      const i = appState.stepIdx;
+      if (!c || appState.releaseStep !== i || appState.releaseLeft > 0 || appState.defeated || appState.finalSolved) return;
+      const s = c.steps[i];
+      s.fields.forEach((f, k) => { const el = document.querySelector(`input[data-f="${i}-${k}"]`); if (el) el.value = s.answers[k]; });
+      if (!appState.releasedSteps.includes(i)) appState.releasedSteps.push(i);
+      addLog(`Respuesta liberada usada en el paso ${i + 1}.`, `note`);
+      verifyStep();
+    }
+
+    function unlockHint(i, k) {
+      const key = i + `-` + k;
+      if (appState.unlockedHints.includes(key) || appState.finalSolved || appState.defeated) return;
+      appState.unlockedHints.push(key);
+      chargeHelp(`Pista ${k + 1} del paso ${i + 1}.`);
+      renderSteps();
+    }
+
+    function revealTranscript(i) {
+      if (appState.transcriptSteps.includes(i) || appState.finalSolved || appState.defeated) return;
+      appState.transcriptSteps.push(i);
+      chargeHelp(`Transcripción del audio (paso ${i + 1}).`);
+      renderSteps();
+    }
+
+    function chargeHelp(reason) {
+      appState.remainingSeconds = Math.max(0, appState.remainingSeconds - HELP_SECONDS);
+      playTone(540, 0.08, `sine`, 0.06, 0);
+      addLog(`Ayuda −02:00: ${reason}`, `note`);
+      flashBar();
+      if (appState.remainingSeconds <= 0) onTimeout();
+      updateTimerUI();
+      persistState();
+    }
+
+    function flashBar() {
+      const bar = $id(`hud-timer-bar`);
+      if (bar) {
+        bar.classList.add(`is-penalty-flash`);
+        setTimeout(() => bar.classList.remove(`is-penalty-flash`), 650);
+      }
+    }
+
+    function applyTimePenalty(reason) {
+      appState.penaltiesCount += 1;
+      appState.remainingSeconds = Math.max(0, appState.remainingSeconds - PENALTY_SECONDS);
+      playErrorBuzz();
+      addLog(`Penalización −02:00 min: ${reason}`, `err`);
+      flashBar();
+      if (appState.remainingSeconds <= 0) onTimeout();
+      updateTimerUI();
+      persistState();
+    }
+
+    function onTimeout() {
+      if (appState.timeoutHandled || appState.finalSolved) return;
+      appState.timeoutHandled = true;
+      Bgm.stop();
+      pauseTimerLoop();
+      stopClueAudio();
+      playErrorBuzz();
+      if (appState.profile === `inspector`) {
+        appState.defeated = true;
+        addLog(`Tiempo agotado (00:00): el caso termina sin resolver.`, `err`);
+      } else {
+        addLog(`Tiempo agotado (00:00).`, `err`);
+      }
+      renderProgress();
+      renderSteps();
+      renderRetos();
+    }
+
+    function grantOvertime() {
+      if (appState.profile === `inspector`) return;
+      appState.remainingSeconds += 300;
+      appState.overtimeAddedSeconds += 300;
+      appState.timerPaused = false;
+      appState.timeoutHandled = false;
+      addLog(`Prórroga de +05:00 min concedida.`, `note`);
+      playTone(587.33, 0.16, `sine`, 0.08, 0);
+      renderSteps();
+      renderRetos();
+      startTimerLoop();
+      persistState();
+    }
+
+    // Retos opcionales: un solo intento. Acierto +02:00, fallo −01:00.
+    function renderRetos() {
+      const c = CASES[appState.activeCaseId];
+      const box = $id(`retos-container`);
+      if (!c || !box) return;
+      const over = appState.defeated || appState.finalSolved || appState.remainingSeconds <= 0;
+      box.innerHTML = c.retos.map((r) => {
+        const st = appState.retos[r.id];
+        if (st) {
+          return `<div class="hint-item"><p style="margin:0;font-size:.88rem;">${escapeHtml(r.q)}</p><p class="mono-label" style="margin:0;color:${st === `ok` ? `var(--secondary)` : `var(--error)`}">${st === `ok` ? (`Acertaron: +02:00. ` + (r.reward ? escapeHtml(r.reward) : ``)) : `Fallaron: −01:00`}</p></div>`;
+        }
+        return `<div class="hint-item"><p style="margin:0;font-size:.88rem;">${escapeHtml(r.q)}</p><div class="formula-row"><div class="field-group"><input id="reto-${r.id}" class="field-input" autocomplete="off" placeholder="Un solo intento" ${over ? `disabled` : ``} onkeydown="if(event.key===\`Enter\`)answerReto('${r.id}')"></div><button type="button" class="btn btn-compact btn-secondary" ${over ? `disabled` : ``} onclick="answerReto('${r.id}')">Responder</button></div></div>`;
+      }).join(``);
+    }
+
+    function answerReto(id) {
+      const c = CASES[appState.activeCaseId];
+      if (!c || appState.finalSolved || appState.defeated || appState.remainingSeconds <= 0) return;
+      const r = c.retos.find((x) => x.id === id);
+      const el = $id(`reto-` + id);
+      if (!r || !el || appState.retos[id]) return;
+      const v = normR(el.value);
+      if (!v) return;
+      const ok = r.a.some((a) => normR(a) === v);
+      appState.retos[id] = ok ? `ok` : `fail`;
+      if (ok) {
+        appState.remainingSeconds += RETO_OK_SECONDS;
+        playSuccessChime();
+        addLog(`Reto opcional acertado: +02:00.`, `ok`);
+      } else {
+        appState.remainingSeconds = Math.max(0, appState.remainingSeconds - RETO_FAIL_SECONDS);
+        playErrorBuzz();
+        addLog(`Reto opcional fallado: −01:00.`, `err`);
+        flashBar();
+        if (appState.remainingSeconds <= 0) onTimeout();
+      }
+      renderRetos();
+      updateTimerUI();
+      persistState();
+    }
+
+    // Audio de la Carta 04: cada caso tiene su propia señal
+    function toggleClueAudio() {
+      if (isCluePlaying) {
+        stopClueAudio();
+        return;
+      }
+      if (appState.isMuted) {
+        appState.isMuted = false;
+        updateAudioStatusBadge();
+      }
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const c = CASES[appState.activeCaseId];
+      if (!c || !c.clue) return;
+
+      isCluePlaying = true;
+      Bgm.duck(true);
+      appState.audioPlayCount += 1;
+      const label = $id(`play-clue-label`);
+      if (label) label.textContent = `Detener Señal`;
+      addLog(`Señal de la Carta 04 reproducida.`, `note`);
+      persistState();
+
+      let totalDurationMs = 3200;
+      const push = (n) => { if (n) cluePlaybackNodes.push(n); };
+      if (c.clue.kind === `tonos`) {
+        let t = 0.1;
+        c.clue.data.forEach((f) => { push(playTone(f, 0.7, `triangle`, 0.14, t)); t += 1.1; });
+        totalDurationMs = Math.ceil((t + 0.3) * 1000);
+      } else if (c.clue.kind === `rafagas`) {
+        let t = 0.08;
+        push(playTone(146.83, 9.5, `triangle`, 0.035, 0));
+        c.clue.data.forEach((d) => {
+          for (let k = 0; k < d; k++) {
+            push(playTone(440 + (k % 2) * 40, 0.06, `square`, 0.055, t));
+            t += 0.16;
+          }
+          t += 0.9;
+        });
+        totalDurationMs = Math.ceil((t + 0.25) * 1000);
+      } else {
+        let t = 0.1;
+        push(playTone(110, 6.6, `sawtooth`, 0.024, 0));
+        c.clue.data.forEach((f) => {
+          push(playTone(f, 0.9, `sine`, 0.12, t));
+          push(playTone(f * 2.01, 0.6, `triangle`, 0.05, t));
+          t += 1.15;
+        });
+        totalDurationMs = Math.ceil((t + 0.35) * 1000);
+      }
+
+      animateLiveWaveform();
+      cluePlaybackTimerIds.push(setTimeout(() => { stopClueAudio(); }, totalDurationMs));
+    }
+
+    function recordCompletion(c) {
+      const elapsed = Math.max(0, appState.totalSeconds + appState.overtimeAddedSeconds - appState.remainingSeconds);
+      const ratio = appState.remainingSeconds / appState.totalSeconds;
+      const lapses = appState.penaltiesCount + helpsUsed();
+      let rank = `B`;
+      let caption = `Misión Cumplida bajo Presión`;
+      if (appState.overtimeAddedSeconds > 0) {
+        rank = `C`;
+        caption = `Escape en Prórroga`;
+      } else if (appState.releasedSteps.length > 0) {
+        caption = `Escape con respuestas liberadas`;
+      } else if (lapses === 0 && ratio >= 0.45) {
+        rank = `S`;
+        caption = `Sincronización Impecable`;
+      } else if (lapses <= 2 && ratio >= 0.25) {
+        rank = `A`;
+        caption = `Resolución Sobresaliente`;
+      }
+      appState.completedCases[c.id] = {
+        rank,
+        caption,
+        profile: appState.profile,
+        remainingSeconds: appState.remainingSeconds,
+        elapsedSeconds: elapsed,
+        penaltiesCount: appState.penaltiesCount,
+        hintsCount: helpsUsed()
+      };
+      addLog(`Cerradura final abierta. Rango ${rank}.`, `ok`);
+    }
+
+    function renderVictoryScreen(c) {
+      const info = appState.completedCases[c.id];
+      const titleEl = $id(`victory-title`);
+      const summaryEl = $id(`victory-summary`);
+      if (titleEl) titleEl.textContent = `${c.title} — Completado`;
+      if (summaryEl) summaryEl.textContent = appState.duelActive ? `🏆 ¡Ganaron el duelo! La respuesta final fue perfecta. Muéstrenle esta pantalla a su rival.` : `¡Código correcto! Resolvieron el ${c.numberLabel} con el cronómetro en marcha.`;
+      if (info) {
+        const set = (id, v) => { const el = $id(id); if (el) el.textContent = v; };
+        set(`victory-rank`, info.rank);
+        set(`victory-rank-caption`, info.caption);
+        set(`stat-remaining`, formatTime(info.remainingSeconds));
+        set(`stat-elapsed`, formatTime(info.elapsedSeconds));
+        set(`stat-penalties`, `${info.penaltiesCount} (−${formatTime(info.penaltiesCount * PENALTY_SECONDS)})`);
+        set(`stat-hints`, `${info.hintsCount} (−${formatTime(info.hintsCount * HELP_SECONDS)})`);
+      }
+    }
+
+    function exportMissionReport() {
+      const c = CASES[appState.activeCaseId || appState.selectedCaseId];
+      if (!c) return;
+      const info = appState.completedCases[c.id];
+      const lines = [
+        `TRILOGÍA ESCAPE ROOM — REPORTE DE MISIÓN`,
+        `Expediente: ${c.numberLabel} · ${c.title} (${c.genre})`,
+        `Perfil: ${appState.profile === `inspector` ? `Inspector` : `Novato`}`,
+        `Estado: ${info ? `RESUELTO (Rango ${info.rank})` : (appState.defeated ? `NO RESUELTO (tiempo agotado)` : `EN PROGRESO`)}`,
+        `Tiempo restante: ${formatTime(appState.remainingSeconds)}`,
+        `Errores: ${appState.penaltiesCount}`,
+        `Ayudas usadas: ${helpsUsed()}`,
+        `Respuestas liberadas: ${appState.releasedSteps.length}`,
+        ``,
+        `BITÁCORA DE EVENTOS:`,
+        ...appState.logs.slice().reverse().map((l) => `[${l.time}] ${l.text}`)
+      ];
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join(`\n`),
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `bitacora-${c.id}.txt`
+        });
+      }
+    }
+
+    // =========================================================================
+    // UI HELPERS: STATUS, HINTS, LOGS, FEEDBACK
+    // =========================================================================
+
+
+
+    function addLog(text, kind) {
+      const entry = {
+        time: formatTime(appState.remainingSeconds),
+        text,
+        kind: kind || `note`
+      };
+      appState.logs.unshift(entry);
+      if (appState.logs.length > 40) appState.logs.pop();
+      renderLogs();
+    }
+
+    function addDetectiveNote() {
+      const input = document.getElementById(`input-note`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = ``;
+      addLog(`Nota: ${text}`, `note`);
+      playTone(480, 0.05, `sine`, 0.05, 0);
+      persistState();
+    }
+
+    function renderLogs() {
+      const feed = document.getElementById(`log-feed`);
+      if (!feed) return;
+      if (appState.logs.length === 0) {
+        feed.innerHTML = `<li class="log-entry"><span class="log-time">--:--</span><span>Sin eventos registrados aún.</span></li>`;
+        return;
+      }
+      feed.innerHTML = appState.logs.map((item) => {
+        const cls = item.kind === `ok` ? `is-ok` : (item.kind === `err` ? `is-err` : `is-note`);
+        return `
+          <li class="log-entry ${cls}">
+            <span class="log-time">[${item.time}]</span>
+            <span>${escapeHtml(item.text)}</span>
+          </li>
+        `;
+      }).join(``);
+    }
+
+    function setFeedback(elId, typeClass, message) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.className = `feedback-box ${typeClass}`;
+      const iconName = typeClass === `is-success` ? `check-circle-2` : (typeClass === `is-error` ? `alert-octagon` : `info`);
+      box.innerHTML = `<i data-lucide="${iconName}" width="18" height="18" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px;"></i><span>${escapeHtml(message)}</span>`;
+      refreshIcons();
+    }
+
+    function clearFeedback(elId) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.className = `feedback-box is-hidden`;
+      box.innerHTML = ``;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    // Desbloqueo por enlace de prueba: catalogo.html?clave=TRILOGIA (o MEDIANOCHE). Es el mismo secreto que se escribe a mano.
+    function aplicarClaveDeLaUrl() {
+      const res = { redirigido: false, caso: null };
+      try {
+        const q = new URLSearchParams(location.search);
+        const k = q.get(`clave`);
+        const ir = q.get(`ir`);
+        const caso = q.get(`caso`);
+        if (k && window.MODO_PRUEBA) {
+          const g = KEY_MAP[h53(normKey(k))];
+          if (g) {
+            const r = readShared(); r.keys = r.keys || {}; r.keys[g] = true;
+            localStorage.setItem(SHARED_LS, JSON.stringify(r));
+            location.replace(g === `mm1` ? `index.html#/casos` : `index.html#/escape`);
+            res.redirigido = true;
+            return res;
+          }
+        }
+        if (ir === `casos`) { location.replace(`index.html#/escape`); res.redirigido = true; return res; }
+        if (caso && CASES[caso]) res.caso = caso;
+        if (k || ir || caso) history.replaceState(null, ``, location.pathname + location.hash);
+      } catch (e) {}
+      return res;
+    }
+
+    async function initApp() {
+      if (!window.MODO_PRUEBA) { [`txt-prueba`, `txt-insp`].forEach((id) => { const e = document.getElementById(id); if (e) e.remove(); }); }
+      const entrada = aplicarClaveDeLaUrl();
+      if (entrada.redirigido) return;
+      if (!hasKey(`trilogia`)) { location.replace(`index.html#/`); return; }
+      document.getElementById(`scanfile`).addEventListener(`change`, (e) => { Scan.fromFile(e.target.files[0]); e.target.value = ``; });
+      await hydrateState();
+      if (entrada.caso) {
+        appState.selectedCaseId = entrada.caso;
+        appState.screen = `cases`;
+      } else if (appState.screen !== `dashboard` && appState.screen !== `victory`) {
+        location.replace(`index.html#/escape`);
+        return;
+      }
+      updateAudioStatusBadge();
+
+      if (appState.screen === `dashboard` && appState.activeCaseId) {
+        openActiveDashboard(!appState.timerPaused);
+      } else if (appState.screen === `victory` && appState.activeCaseId) {
+        const c = CASES[appState.activeCaseId];
+        if (c) {
+          renderVictoryScreen(c);
+          showScreen(`victory`);
+        } else {
+          showScreen(`welcome`);
+        }
+      } else if (appState.screen === `cases`) {
+        renderCasesGrid();
+        selectCase(appState.selectedCaseId || `orbital`);
+        showScreen(`cases`);
+      } else {
+        showScreen(`welcome`);
+      }
+
+      refreshIcons();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
