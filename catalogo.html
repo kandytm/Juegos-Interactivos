@@ -1743,6 +1743,7 @@
       KEY_MAP[h53(`MEDIANOCHE`)] = `mm1`;
       KEY_MAP[h53(`TRILOGIA`)] = `trilogia`;
     }
+    Object.entries(window.CLAVES_VENTA || {}).forEach(([g, l]) => (l || []).forEach((h) => { KEY_MAP[h] = g; }));
     function readShared() { try { return JSON.parse(localStorage.getItem(SHARED_LS)) || {}; } catch (e) { return {}; } }
     function hasKey(id) { const r = readShared(); return Boolean(r.keys && r.keys[id]); }
     function submitKey(ev) {
@@ -3445,7 +3446,7 @@ function Celebrar(silencio){
         const k = q.get(`clave`);
         const ir = q.get(`ir`);
         const caso = q.get(`caso`);
-        if (k && window.MODO_PRUEBA) {
+        if (k) {
           const g = KEY_MAP[h53(normKey(k))];
           if (g) {
             const r = readShared(); r.keys = r.keys || {}; r.keys[g] = true;

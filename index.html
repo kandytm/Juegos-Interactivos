@@ -184,6 +184,7 @@ const norm=t=>(t||'').toString().normalize('NFD').replace(/[̀-ͯ]/g,'').replace
 function h53(str,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
 /* Claves de compra del prototipo (hash, no texto). La versión final las entrega Impultienda por correo. */
 const KEYS={}; if(window.MODO_PRUEBA){KEYS[h53('MEDIANOCHE')]='mm1'; KEYS[h53('TRILOGIA')]='trilogia';}
+Object.entries(window.CLAVES_VENTA||{}).forEach(([g,l])=>(l||[]).forEach(h=>{KEYS[h]=g;}));
 const GAMES=[
  {id:'mm1',t:'Muerte a Medianoche',s:'Misterio para parejas y amigos · Temporada 1',desc:'6 casos para ver quién es el investigador más hábil',route:'#/casos',img:'img/grupo-mm1.jpg'},
  {id:'trilogia',t:'Trilogía Escape Room',s:'Sólo los mejores escaparán',desc:'3 aventuras con cartas, audio y cerradura final.',route:'#/escape',img:'img/grupo-trilogia.jpg'},
@@ -583,10 +584,11 @@ document.addEventListener('submit',e=>{
     const raw=f.k.value;
     const ok=g=>{S.keys[g]=true;save();SFX.ok();if(g==='trilogia'){location.hash='#/escape';UI.toast('¡Clave válida! Elige un caso');return;}if(g==='mm1'){location.hash='#/casos';UI.toast('¡Clave válida! Elige un caso');return;}UI.route();};
     const fail=msg=>{SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);const t=msg||'Esa clave no es válida. Revisen el correo de compra.';const m=f.querySelector('[data-kmsg]');if(m)m.textContent=t;UI.toast(t);};
-    if(window.MODO_PRUEBA){const g=KEYS[h53(norm(raw))];g?ok(g):fail();}
+    const g0=KEYS[h53(norm(raw))];
+    if(g0){ok(g0);}
     else if(window.CLAVES_API){fetch(window.CLAVES_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clave:raw})}).then(r=>r.json()).then(j=>(j&&(j.juego==='mm1'||j.juego==='trilogia'))?ok(j.juego):fail()).catch(()=>fail('No pudimos validar la clave. Revisen su conexión e intenten de nuevo.'));}
     else if(typeof window.MODO_PRUEBA==='undefined')fail('No se cargó la configuración de la web (config.js). Recarguen la página; si sigue igual, avisen a soporte.');
-    else fail('Las claves aún no están conectadas al servidor.');
+    else fail();
   }
   if(a==='riddle'){
     const id=+f.dataset.id;const c=C();const r=K().retos[id-1];const v=norm(f.a.value);if(!v||!r||!c.started||c.end)return;
@@ -614,7 +616,7 @@ window.addEventListener('hashchange',()=>UI.route());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)UI.tick();});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 Music.vol=S.vol;
-try{const k=new URLSearchParams(location.search).get('clave');if(k){if(window.MODO_PRUEBA){const g=KEYS[h53(norm(k))];if(g){S.keys[g]=true;save();if(g==='trilogia'){location.hash='#/escape';}else if(g==='mm1'){location.hash='#/casos';}}}history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
+try{const k=new URLSearchParams(location.search).get('clave');if(k){{const g=KEYS[h53(norm(k))];if(g){S.keys[g]=true;save();if(g==='trilogia'){location.hash='#/escape';}else if(g==='mm1'){location.hash='#/casos';}}}history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
 if(!window.MODO_PRUEBA){const e=$('#aj-voz');if(e)e.remove();}
 $('#scanfile').addEventListener('change',e=>{Scan.fromFile(e.target.files[0]);e.target.value='';});
 UI.route();
