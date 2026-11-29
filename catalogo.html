@@ -1041,6 +1041,10 @@
     .ibtn.sc{width:54px;height:46px;flex-direction:column;gap:2px;padding:0}
     .ibtn.sc svg{width:18px;height:18px}
     .ibtn.sc span{font-family:var(--mono);font-size:.52rem;letter-spacing:.04em;line-height:1;text-transform:uppercase}
+    .ibtn.sc.fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;width:64px;height:64px;border-radius:16px;border-color:var(--secondary);color:var(--secondary);box-shadow:0 6px 18px rgba(0,0,0,.55);gap:3px}
+    .ibtn.sc.fab svg{width:26px;height:26px}
+    .ibtn.sc.fab span{font-size:.62rem}
+    body.has-fab{padding-bottom:104px}
     @media(max-width:420px){.ibtn.sc{width:46px;height:42px}}
 
     .ibtn svg{display:block}
@@ -1608,11 +1612,11 @@
               `La regla se aplica a cada carta por separado; esta vez hay una división.`
             ] },
           { kicker: `Paso 2 · Libro, plano y Cartas 02 y 03`, title: `Invocar la resonancia`,
-            text: `Usen la inscripción del candelabro (libro, paso 2), el plano del altar y los valores convertidos de la Carta 02 y de la Carta 03. Escriban el número de resonancia.`,
+            text: `Usen la inscripción del candelabro (libro, paso 2), la foto del altar y los valores convertidos de la Carta 02 y de la Carta 03. Escriban el número de resonancia.`,
             fields: [{ label: `Número de resonancia`, ph: `Número` }],
             answers: [`70`],
             hints: [
-              `La inscripción nombra un «cáliz» y un «códice» (cartas 02 y 03) y pide restar las velas apagadas: cuéntenlas en el plano del altar.`,
+              `La inscripción nombra un «cáliz» y un «códice» (cartas 02 y 03) y pide restar las velas apagadas: cuéntenlas en la foto del altar.`,
               `Primero se suma, luego se multiplica por tres y recién al final se resta.`
             ] },
           { kicker: `Paso 3 · Carta 04`, title: `Descifrar las campanas`, audio: true,
@@ -2118,12 +2122,31 @@
         <button type="button" class="ibtn" onclick="catBack()" aria-label="Volver atrás">←</button>
         <a class="ibtn" href="index.html#/" aria-label="Inicio" onclick="Bgm.stop();pauseTimerLoop();persistState()">⌂</a>
         ${centro}
-        <button type="button" class="ibtn sc" onclick="Scan.open()" aria-label="Escanear código QR">${QR_SVG}<span>Scan QR</span></button>
         <button type="button" class="ibtn ${soundOn ? `on` : ``}" onclick="toggleAudioMute()" aria-label="Sonido">♪</button>${pause}
         <button type="button" class="ibtn" onclick="catSheet(true)" aria-label="Ajustes">⚙</button>
       </div></div>`;
       if (s === `dashboard`) updateTimerUI();
+      fabScan(s === `dashboard` || s === `cases`);
     }
+
+    function fabScan(on) {
+      let b = document.getElementById(`fab-scan`);
+      if (on && !b) {
+        b = document.createElement(`button`);
+        b.type = `button`;
+        b.id = `fab-scan`;
+        b.className = `ibtn sc fab`;
+        b.setAttribute(`aria-label`, `Escanear código QR`);
+        b.onclick = () => Scan.open();
+        b.innerHTML = `${QR_SVG}<span>Scan QR</span>`;
+        document.body.appendChild(b);
+      }
+      if (b) b.style.display = on ? `` : `none`;
+      document.body.classList.toggle(`has-fab`, Boolean(on));
+    }
+
+    document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){const b=document.getElementById('fab-scan');if(b)b.style.visibility='hidden';}});
+    document.addEventListener('focusout',()=>{const b=document.getElementById('fab-scan');if(b)b.style.visibility='';});
 
     function irALaListaDeCasos() {
       Bgm.stop();

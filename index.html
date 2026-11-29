@@ -133,6 +133,11 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 .ibtn.sc svg{width:18px;height:18px}
 .ibtn.sc span{font-family:var(--mono);font-size:.52rem;letter-spacing:.04em;line-height:1;text-transform:uppercase}
 @media(max-width:420px){.ibtn.sc{width:46px;height:42px}}
+.ibtn.sc.fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:35;width:64px;height:64px;border-radius:16px;border-color:var(--gold);color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.55);gap:3px}
+.ibtn.sc.fab svg{width:26px;height:26px}
+.ibtn.sc.fab span{font-size:.62rem}
+body.has-fab .wrap{padding-bottom:104px}
+@media(max-width:420px){.ibtn.sc.fab{width:64px;height:64px}}
 @media(max-width:420px){.ibtn{width:38px;height:38px}.hud-in{gap:6px}.timer{font-size:1.8rem}.hud{padding-left:10px;padding-right:10px}.hud .name{display:none}}
 </style>
 </head>
@@ -345,6 +350,7 @@ const Scan={stream:null,raf:0,det:null,busy:false,
 };
 
 const UI={
+ _qr:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>',
  tickId:null,
  toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('show');clearTimeout(UI._tt);UI._tt=setTimeout(()=>t.classList.remove('show'),2200);},
  sheet(o){$('#sheet').classList.toggle('open',o);if(o){$('#vol').value=Math.round(Music.vol*100);$('#tvol').value=Math.round((S.tickVol==null?.5:S.tickVol)*100);UI.tickbtn();}},
@@ -352,8 +358,10 @@ const UI={
  resetCase(){UI.askRestart();},
  parent(r){if(/^#\/c\d$/.test(r))return '#/casos';if(r==='#/c'+CUR+'/escenas')return '#/c'+CUR;if(/^#\/c\d\//.test(r))return '#/c'+CUR+(C().started?'/escenas':'');if(r==='#/casos'||r==='#/escape')return '#/';return '';},
  back(){const r=location.hash||'#/';if(/^#\/c\d\/escenas$/.test(r)){location.hash=UI.parent(r);return;}if(NAV.length>1){NAV.pop();navBack=true;location.hash=NAV[NAV.length-1];}else{const p=UI.parent(r);if(p)location.hash=p;}},
+ fab(on){let b=document.getElementById('fab-scan');if(on&&!b){b=document.createElement('button');b.id='fab-scan';b.className='ibtn sc fab';b.setAttribute('aria-label','Escanear código QR');b.onclick=()=>Scan.open();b.innerHTML=UI._qr+'<span>Scan QR</span>';document.body.appendChild(b);}
+  if(b)b.style.display=on?'':'none';document.body.classList.toggle('has-fab',!!on);},
  hud(){
-  const r=location.hash||'#/';const inCase=/^#\/c\d/.test(r);const root=$('#hudroot');
+  const r=location.hash||'#/';const inCase=/^#\/c\d/.test(r);const root=$('#hudroot');UI.fab(inCase&&!C().end);
   const bk=`<button class="ibtn" onclick="UI.back()" aria-label="Volver atrás" ${(NAV.length>1||UI.parent(r))?'':'disabled'}>←</button>`;
   const hm=`<a class="ibtn" href="#/" aria-label="Inicio" style="text-decoration:none">⌂</a>`;
   const sc=`<button class="ibtn sc" onclick="Scan.open()" aria-label="Escanear código QR"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg><span>Scan QR</span></button>`;
@@ -362,7 +370,7 @@ const UI={
    root.innerHTML=`<div class="hud"><div class="hud-in">${bk}${hm}<div class="name">Total Nova · Juegos</div>${sc}</div></div>`;return;}
   const c=C();const hard=(c.profile||'novato')==='inspector'&&c.started;
   const note=(!c.started&&r!=='#/c'+CUR)?'<div class="banner">Este teléfono aún no lleva el tiempo. Comiencen el caso en el teléfono de la mesa.</div>':'';
-  root.innerHTML=`<div class="hud dense"><div class="hud-in">${bk}${hm}<div class="timer-c"><div id="timer" class="timer">--:--</div></div>${sc}<button class="ibtn ${Music.on&&Music.playing?'on':''}" onclick="Music.toggle()" aria-label="Música">♪</button><button class="ibtn ${c.paused?'on':''}" onclick="UI.pause()" aria-label="Pausar" ${c.started&&!c.end&&!hard&&!c.timeupPause?'':'disabled'} ${hard?'title="Solo en perfil Novato"':''}>${c.paused?'▶':'⏸'}</button><button class="ibtn" onclick="UI.askRestart()" aria-label="Reiniciar caso" ${c.started&&!hard?'':'disabled'} ${hard?'title="Solo en perfil Novato"':''}>↺</button><button class="ibtn" onclick="UI.sheet(true)" aria-label="Ajustes">⚙</button></div></div>${note}`;
+  root.innerHTML=`<div class="hud dense"><div class="hud-in">${bk}${hm}<div class="timer-c"><div id="timer" class="timer">--:--</div></div><button class="ibtn ${Music.on&&Music.playing?'on':''}" onclick="Music.toggle()" aria-label="Música">♪</button><button class="ibtn ${c.paused?'on':''}" onclick="UI.pause()" aria-label="Pausar" ${c.started&&!c.end&&!hard&&!c.timeupPause?'':'disabled'} ${hard?'title="Solo en perfil Novato"':''}>${c.paused?'▶':'⏸'}</button><button class="ibtn" onclick="UI.askRestart()" aria-label="Reiniciar caso" ${c.started&&!hard?'':'disabled'} ${hard?'title="Solo en perfil Novato"':''}>↺</button><button class="ibtn" onclick="UI.sheet(true)" aria-label="Ajustes">⚙</button></div></div>${note}`;
   UI.tick();
  },
  tick(){const rl=$('#rel-left');if(rl){const c0=C();if(c0.relEnd){const left=Math.ceil((c0.relEnd-(c0.paused?c0.pausedAt:now()))/1000);if(left>0)rl.textContent=fmt(left*1000);else if(!UI._rd){UI._rd=true;UI.route();}}}
@@ -600,6 +608,8 @@ document.addEventListener('submit',e=>{
     else if(C().duel){const c=C();c.duelLost=true;c.defeated=true;c.end=now();c.sent++;save();Duelo.perder();UI.route();}else{C().sent++;save();penalize();SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#amsg').textContent='Acertaron '+ok+' de 3 (−2:00 de su tiempo). Sigan investigando: la solución está en los documentos.';{const c2=C();if(c2.hints[2]&&!c2.relEnd){c2.relEnd=now()+RELMS();save();UI.toast('Sin más pistas: la solución se liberará en '+RELMIN()+':00');setTimeout(()=>UI.route(),700);}}}
   }
 });
+document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){const b=document.getElementById('fab-scan');if(b)b.style.visibility='hidden';}});
+document.addEventListener('focusout',()=>{const b=document.getElementById('fab-scan');if(b)b.style.visibility='';});
 window.addEventListener('hashchange',()=>UI.route());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)UI.tick();});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
