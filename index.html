@@ -583,7 +583,7 @@ document.addEventListener('submit',e=>{
   if(a==='key'){
     const raw=f.k.value;
     const ok=g=>{S.keys[g]=true;save();SFX.ok();if(g==='trilogia'){location.hash='#/escape';UI.toast('¡Clave válida! Elige un caso');return;}if(g==='mm1'){location.hash='#/casos';UI.toast('¡Clave válida! Elige un caso');return;}UI.route();};
-    const fail=msg=>{SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);const t=msg||'Esa clave no es válida. Revisen el correo de compra.';const m=f.querySelector('[data-kmsg]');if(m)m.textContent=t;UI.toast(t);};
+    const fail=msg=>{SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);const t=msg||'Esa clave no es válida. Revisen la clave de su libro (hoja inicial del PDF o acertijo del solucionario).';const m=f.querySelector('[data-kmsg]');if(m)m.textContent=t;UI.toast(t);};
     const g0=KEYS[h53(norm(raw))];
     if(g0){ok(g0);}
     else if(window.CLAVES_API){fetch(window.CLAVES_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clave:raw})}).then(r=>r.json()).then(j=>(j&&(j.juego==='mm1'||j.juego==='trilogia'))?ok(j.juego):fail()).catch(()=>fail('No pudimos validar la clave. Revisen su conexión e intenten de nuevo.'));}

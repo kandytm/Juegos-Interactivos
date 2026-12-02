@@ -17,6 +17,6 @@
 window.MODO_PRUEBA = false;
 window.CLAVES_API = '';
 window.CLAVES_VENTA = {
-  mm1: ["23qidkmsgim"],
-  trilogia: ["uzgj2av91y"]
+  mm1: ["23qidkmsgim", "14k0aghhw24"],
+  trilogia: ["uzgj2av91y", "m5lnsszdec"]
 };

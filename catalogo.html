@@ -1212,7 +1212,7 @@
           <div><p class="kicker">Clave de compra</p><h2 class="card-title">Desbloquear un juego</h2></div>
           <span id="key-badge" class="badge is-amber">Bloqueado</span>
         </div>
-        <p class="lede" style="font-size:.92rem;">Escanea el QR de la portada de tu juego e ingresa la clave que llegó a tu correo de compra. Cada clave abre solo su juego.</p>
+        <p class="lede" style="font-size:.92rem;">Escanea el QR de la portada de tu juego e ingresa la clave de tu libro (la hoja inicial del PDF o el acertijo del solucionario). Cada clave abre solo su juego.</p>
         <form class="formula-row" onsubmit="return submitKey(event)" autocomplete="off">
           <div class="field-group">
             <label for="input-key" class="field-label">Clave</label>
@@ -1762,7 +1762,7 @@
         setTimeout(irALaLista, 200);
       } else {
         playErrorBuzz();
-        setFeedback(`key-feedback`, `is-error`, `Esa clave no es válida. Revisa el correo de compra.`);
+        setFeedback(`key-feedback`, `is-error`, `Esa clave no es válida. Revisa la clave de tu libro (hoja inicial del PDF o acertijo del solucionario).`);
         input.classList.add(`shake`); setTimeout(() => input.classList.remove(`shake`), 400);
       }
       return false;
